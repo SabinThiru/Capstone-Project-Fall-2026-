@@ -325,6 +325,16 @@ function cancelEdit() {
   if (convo) renderMessages(convo, true);
 }
 
+function saveEdit() {
+  const convo = getConvo(activeId);
+  const msg = convo && convo.messages.find((m) => m.id === editingId);
+  if (!msg) { cancelEdit(); return; }
+
+  if (!canEditMessage(msg)) {
+    cancelEdit();
+    editExpiredNotice();
+    return;
+  }
 
   let prev = null;
   convo.messages.forEach((msg) => {
