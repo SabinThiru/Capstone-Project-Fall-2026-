@@ -289,6 +289,43 @@ const EDIT_WINDOW_MINUTES = 60;
 let editingId = null;  
 let editingDraft = ""; 
 
+function canEditMessage(msg) {
+  return msg.senderId === currentUser.id &&
+    Date.now() - new Date(msg.sentAt).getTime() <= EDIT_WINDOW_MINUTES * 60000;
+}
+
+function showComposerNotice(text) {
+  attachError.textContent = text;
+  setTimeout(() => { if (attachError.textContent === text) attachError.textContent = ""; }, 6000);
+}
+
+function editExpiredNotice() {
+  showComposerNotice("That message can no longer be edited \u2014 messages can only be edited for " + EDIT_WINDOW_MINUTES + " minutes after sending.");
+}
+
+function startEdit(id) {
+  const convo = getConvo(activeId);
+  const msg = convo && convo.messages.find((m) => m.id === id);
+  if (!msg) return;
+  if (!canEditMessage(msg)) {
+    editingId = null;
+    renderMessages(convo, true);
+    editExpiredNotice();
+    return;
+  }
+  editingId = id;
+  editingDraft = msg.text || "";
+  renderMessages(convo, true);
+}
+
+function cancelEdit() {
+  editingId = null;
+  editingDraft = "";
+  const convo = getConvo(activeId);
+  if (convo) renderMessages(convo, true);
+}
+
+
   let prev = null;
   convo.messages.forEach((msg) => {
     if (!prev || !sameDay(prev.sentAt, msg.sentAt)) {
