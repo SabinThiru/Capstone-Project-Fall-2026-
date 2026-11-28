@@ -405,6 +405,31 @@
 .msg-edit-btn:focus-visible { outline: 2px solid var(--primary-500); outline-offset: 2px; border-radius: 3px; }
 @media (hover: none) { .msg-edit-btn { opacity: 1; } }
 
+.message.editing { width: min(520px, 78%); }
+.edit-box { width: 100%; }
+.edit-input {
+  display: block;
+  width: 100%;
+  min-height: 64px;
+  max-height: 160px;
+  padding: 10px 12px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--neutral-000);
+  background: var(--surface-input);
+  border: 1px solid var(--primary-500);
+  border-radius: 10px;
+  outline: none;
+  resize: vertical;
+  box-shadow: 0 0 0 3px rgba(102, 179, 102, 0.25);
+}
+.edit-error {
+  margin: 6px 4px 0;
+  font-size: 11px;
+  color: #ff8a80;
+}
+
 .composer {
   display: flex;
   align-items: flex-end;
