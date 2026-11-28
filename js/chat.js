@@ -354,6 +354,22 @@ function saveEdit() {
 
 function renderMessageEditor() {
   const box = el("div", "edit-box");
+  const input = el("textarea", "edit-input");
+  input.rows = 2;
+  input.maxLength = 1000;
+  input.value = editingDraft;
+  input.setAttribute("aria-label", "Edit message");
+  input.addEventListener("input", () => { editingDraft = input.value; });
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      cancelEdit();
+    } else if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      saveEdit();
+    }
+  });
+  box.appendChild(input);
 
   let prev = null;
   convo.messages.forEach((msg) => {
