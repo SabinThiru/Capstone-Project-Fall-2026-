@@ -336,6 +336,25 @@ function saveEdit() {
     return;
   }
 
+  const text = editingDraft.trim();
+  const hasFiles = msg.attachments && msg.attachments.length > 0;
+  if (!text && !hasFiles) {
+    const err = messageList.querySelector(".edit-error");
+    if (err) err.textContent = "A message can\u2019t be empty.";
+    return;
+  }
+  if (text === (msg.text || "")) { cancelEdit(); return; }
+  msg.text = text;
+  msg.editedAt = new Date().toISOString();
+  editingId = null;
+  editingDraft = "";
+  renderMessages(convo, true);
+  renderList(); 
+}
+
+function renderMessageEditor() {
+  const box = el("div", "edit-box");
+
   let prev = null;
   convo.messages.forEach((msg) => {
     if (!prev || !sameDay(prev.sentAt, msg.sentAt)) {
