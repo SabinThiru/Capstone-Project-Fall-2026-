@@ -370,6 +370,22 @@ function renderMessageEditor() {
     }
   });
   box.appendChild(input);
+  box.appendChild(el("p", "edit-error"));
+
+  const actions = el("div", "edit-actions");
+  actions.appendChild(el("span", "edit-hint", "Enter to save \u00b7 Esc to cancel"));
+  const cancel = el("button", "secondary-btn", "Cancel");
+  cancel.type = "button";
+  cancel.addEventListener("click", cancelEdit);
+  const save = el("button", "primary-btn", "Save");
+  save.type = "button";
+  save.addEventListener("click", saveEdit);
+  actions.appendChild(cancel);
+  actions.appendChild(save);
+  box.appendChild(actions);
+
+  return box;
+}
 
   let prev = null;
   convo.messages.forEach((msg) => {
