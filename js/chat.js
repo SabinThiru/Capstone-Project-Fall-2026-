@@ -387,6 +387,57 @@ function renderMessageEditor() {
   return box;
 }
 
+function renderMessages(convo, keepScroll) {
+  const previousScroll = messageList.scrollTop;
+  messageList.replaceChildren();
+
+  if (convo.messages.length === 0) {
+    const empty = el("p", "empty-message", "No messages yet. Say hi \uD83D\uDC4B");
+    empty.style.alignSelf = "center";
+    empty.style.marginTop = "24px";
+    messageList.appendChild(empty);
+    return;
+  }
+
+  let prev = null;
+  convo.messages.forEach((msg) => {
+    if (!prev || !sameDay(prev.sentAt, msg.sentAt)) {
+      messageList.appendChild(el("div", "day-divider", dayLabel(msg.sentAt)));
+    }
+
+    const mine = msg.senderId === currentUser.id;
+    const newSender = !prev || prev.senderId !== msg.senderId || !sameDay(prev.sentAt, msg.sentAt);
+    const editing = mine && msg.id === editingId;
+
+    const wrap = el("div", "message" + (mine ? " mine" : "") + (newSender ? " new-sender" : "") + (editing ? " editing" : ""));
+    if (!mine && convo.type === "group" && newSender) {
+      wrap.appendChild(el("span", "message-sender", nameOf(msg.senderId)));
+    }
+
+    if (editing) {
+      wrap.appendChild(renderMessageEditor());
+    } else {
+      const bubble = el("div", "bubble");
+      if (msg.text) bubble.appendChild(el("div", "bubble-text", msg.text));
+      if (msg.attachments && msg.attachments.length) bubble.appendChild(renderMessageFiles(msg.attachments));
+      wrap.appendChild(bubble);
+
+      const meta = el("div", "message-meta");
+      if (mine && canEditMessage(msg)) {
+        const editBtn = el("button", "msg-edit-btn", "Edit");
+        editBtn.type = "button";
+        editBtn.title = "You can edit this message for " + EDIT_WINDOW_MINUTES + " minutes after sending";
+        editBtn.addEventListener("click", () => startEdit(msg.id));
+        meta.appendChild(editBtn);
+      }
+      meta.appendChild(el("span", "message-time", formatTime(msg.sentAt) + (msg.editedAt ? " \u00b7 edited" : "")));
+      wrap.appendChild(meta);
+    }
+
+    messageList.appendChild(wrap);
+    prev = msg;
+  });
+
   let prev = null;
   convo.messages.forEach((msg) => {
     if (!prev || !sameDay(prev.sentAt, msg.sentAt)) {
