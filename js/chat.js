@@ -438,6 +438,15 @@ function renderMessages(convo, keepScroll) {
     prev = msg;
   });
 
+  messageList.scrollTop = keepScroll ? previousScroll : messageList.scrollHeight;
+
+  const editor = messageList.querySelector(".edit-input");
+  if (editor) {
+    editor.focus({ preventScroll: true });
+    editor.setSelectionRange(editor.value.length, editor.value.length);
+  }
+}
+
   let prev = null;
   convo.messages.forEach((msg) => {
     if (!prev || !sameDay(prev.sentAt, msg.sentAt)) {
