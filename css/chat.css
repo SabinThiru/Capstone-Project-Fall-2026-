@@ -438,6 +438,13 @@
   gap: 8px;
   margin-top: 8px;
 }
+.edit-actions .primary-btn,
+.edit-actions .secondary-btn { height: 30px; padding: 0 14px; }
+.edit-hint {
+  margin-right: auto;
+  font-size: 10px;
+  color: var(--neutral-500);
+}
 
 .composer {
   display: flex;
