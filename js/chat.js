@@ -285,15 +285,9 @@ function openConversation(id) {
   messageInput.focus();
 }
 
-function renderMessages(convo) {
-  messageList.replaceChildren();
-  if (convo.messages.length === 0) {
-    const empty = el("p", "empty-message", "No messages yet. Say hi 👋");
-    empty.style.alignSelf = "center";
-    empty.style.marginTop = "24px";
-    messageList.appendChild(empty);
-    return;
-  }
+const EDIT_WINDOW_MINUTES = 60;
+let editingId = null;  
+let editingDraft = ""; 
 
   let prev = null;
   convo.messages.forEach((msg) => {
