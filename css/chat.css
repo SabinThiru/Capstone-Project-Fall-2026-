@@ -399,6 +399,11 @@
   opacity: 0;
   transition: opacity 0.15s;
 }
+.message:hover .msg-edit-btn,
+.msg-edit-btn:focus-visible { opacity: 1; }
+.msg-edit-btn:hover { text-decoration: underline; }
+.msg-edit-btn:focus-visible { outline: 2px solid var(--primary-500); outline-offset: 2px; border-radius: 3px; }
+@media (hover: none) { .msg-edit-btn { opacity: 1; } }
 
 .composer {
   display: flex;
