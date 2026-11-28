@@ -429,6 +429,15 @@
   font-size: 11px;
   color: #ff8a80;
 }
+:root[data-theme="light"] .edit-error { color: #c62828; }
+.edit-error:empty { display: none; }
+.edit-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
 
 .composer {
   display: flex;
