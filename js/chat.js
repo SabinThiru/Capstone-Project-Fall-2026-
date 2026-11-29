@@ -360,7 +360,22 @@ function saveEdit() {
     return;
   }
   if (text === (msg.text || "")) { cancelEdit(); return; }
+  msg.text = text;
+  msg.editedAt = new Date().toISOString();
+  editingId = null;
+  editingDraft = "";
+  renderMessages(convo, true);
+  renderList(); // keeps the chat-list preview up to date
+}
 
+function markMessageDeleted(msg, deletedAt) {
+  (msg.attachments || []).forEach((a) => {
+    if (a.url && a.url.indexOf("blob:") === 0) URL.revokeObjectURL(a.url);
+  });
+  msg.text = "";
+  msg.attachments = [];
+  msg.deletedAt = deletedAt || new Date().toISOString();
+}
 
 
 function renderMessages(convo, keepScroll) {
