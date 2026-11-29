@@ -495,21 +495,40 @@ function renderMessages(convo, keepScroll) {
       if (msg.attachments && msg.attachments.length) bubble.appendChild(renderMessageFiles(msg.attachments));
       wrap.appendChild(bubble);
 
+
       const meta = el("div", "message-meta");
-      if (mine && canEditMessage(msg)) {
-        const editBtn = el("button", "msg-edit-btn", "Edit");
-        editBtn.type = "button";
-        editBtn.title = "You can edit this message for " + EDIT_WINDOW_MINUTES + " minutes after sending";
-        editBtn.addEventListener("click", () => startEdit(msg.id));
-        meta.appendChild(editBtn);
+      if (mine && confirmDeleteId === msg.id) {
+        // Asking "are you sure?" before deleting
+        const ask = el("span", "delete-confirm");
+        ask.appendChild(el("span", "delete-confirm-text", "Delete this message?"));
+        const yes = el("button", "msg-edit-btn msg-delete-btn", "Delete");
+        yes.type = "button";
+        yes.addEventListener("click", () => confirmDelete(msg.id));
+        const no = el("button", "msg-edit-btn delete-confirm-cancel", "Cancel");
+        no.type = "button";
+        no.addEventListener("click", cancelDelete);
+        ask.appendChild(yes);
+        ask.appendChild(no);
+        meta.appendChild(ask);
+      } else {
+        if (mine && canEditMessage(msg)) {
+          const editBtn = el("button", "msg-edit-btn", "Edit");
+          editBtn.type = "button";
+          editBtn.title = "You can edit this message for " + EDIT_WINDOW_MINUTES + " minutes after sending";
+          editBtn.addEventListener("click", () => startEdit(msg.id));
+          meta.appendChild(editBtn);
+        }
+        if (mine && canDeleteMessage(msg)) {
+          const delBtn = el("button", "msg-edit-btn msg-delete-btn", "Delete");
+          delBtn.type = "button";
+          delBtn.title = "You can delete this message for " + DELETE_WINDOW_MINUTES + " minutes after sending";
+          delBtn.addEventListener("click", () => askDelete(msg.id));
+          meta.appendChild(delBtn);
+        }
+        meta.appendChild(el("span", "message-time", formatTime(msg.sentAt) + (msg.editedAt ? " \u00b7 edited" : "")));
       }
-      meta.appendChild(el("span", "message-time", formatTime(msg.sentAt) + (msg.editedAt ? " \u00b7 edited" : "")));
       wrap.appendChild(meta);
     }
-
-    messageList.appendChild(wrap);
-    prev = msg;
-  });
 
   messageList.scrollTop = keepScroll ? previousScroll : messageList.scrollHeight;
 
