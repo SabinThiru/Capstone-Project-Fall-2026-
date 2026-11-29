@@ -534,12 +534,13 @@ function renderMessages(convo, keepScroll) {
     prev = msg;
   });
   messageList.scrollTop = keepScroll ? previousScroll : messageList.scrollHeight;
-
-
   const editor = messageList.querySelector(".edit-input");
+  const cancelDeleteBtn = messageList.querySelector(".delete-confirm-cancel");
   if (editor) {
     editor.focus({ preventScroll: true });
     editor.setSelectionRange(editor.value.length, editor.value.length);
+  } else if (cancelDeleteBtn) {
+    cancelDeleteBtn.focus({ preventScroll: true });
   }
 }
 const MAX_FILES = 5;
