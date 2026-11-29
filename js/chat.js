@@ -422,7 +422,8 @@ function receiveMessageDeleted(chatId, messageId) {
   if (chatId === activeId) renderMessages(convo, true);
   renderList();
 }
-
+function renderMessageEditor() {
+  const box = el("div", "edit-box");
   const input = el("textarea", "edit-input");
   input.rows = 2;
   input.maxLength = 1000;
