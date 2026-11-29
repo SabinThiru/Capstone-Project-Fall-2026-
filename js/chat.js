@@ -319,6 +319,22 @@ function deleteExpiredNotice() {
   showComposerNotice("That message can no longer be deleted \u2014 messages can only be deleted for " + DELETE_WINDOW_MINUTES + " minutes after sending.");
 }
 
+function startEdit(id) {
+  confirmDeleteId = null;
+  const convo = getConvo(activeId);
+  const msg = convo && convo.messages.find((m) => m.id === id);
+  if (!msg) return;
+  if (!canEditMessage(msg)) {
+    editingId = null;
+    renderMessages(convo, true);
+    editExpiredNotice();
+    return;
+  }
+  editingId = id;
+  editingDraft = msg.text || "";
+  renderMessages(convo, true);
+}
+
 function renderMessages(convo, keepScroll) {
   const previousScroll = messageList.scrollTop;
   messageList.replaceChildren();
