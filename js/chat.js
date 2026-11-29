@@ -376,7 +376,25 @@ function markMessageDeleted(msg, deletedAt) {
   msg.attachments = [];
   msg.deletedAt = deletedAt || new Date().toISOString();
 }
+function askDelete(id) {
+  const convo = getConvo(activeId);
+  const msg = convo && convo.messages.find((m) => m.id === id);
+  if (!msg) return;
+  if (!canDeleteMessage(msg)) {
+    confirmDeleteId = null;
+    renderMessages(convo, true);
+    deleteExpiredNotice();
+    return;
+  }
+  confirmDeleteId = id;
+  renderMessages(convo, true);
+}
 
+function cancelDelete() {
+  confirmDeleteId = null;
+  const convo = getConvo(activeId);
+  if (convo) renderMessages(convo, true);
+}
 
 function renderMessages(convo, keepScroll) {
   const previousScroll = messageList.scrollTop;
