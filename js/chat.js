@@ -295,103 +295,18 @@ let editingId = null;
 let editingDraft = ""; 
 let confirmDeleteId = null;
 
+function minutesSince(msg) {
+  return (Date.now() - new Date(msg.sentAt).getTime()) / 60000;
+}
+
 function canEditMessage(msg) {
-  return msg.senderId === currentUser.id &&
-    Date.now() - new Date(msg.sentAt).getTime() <= EDIT_WINDOW_MINUTES * 60000;
+  return msg.senderId === currentUser.id && !msg.deletedAt && minutesSince(msg) <= EDIT_WINDOW_MINUTES;
 }
 
-function showComposerNotice(text) {
-  attachError.textContent = text;
-  setTimeout(() => { if (attachError.textContent === text) attachError.textContent = ""; }, 6000);
+function canDeleteMessage(msg) {
+  return msg.senderId === currentUser.id && !msg.deletedAt && minutesSince(msg) <= DELETE_WINDOW_MINUTES;
 }
 
-function editExpiredNotice() {
-  showComposerNotice("That message can no longer be edited \u2014 messages can only be edited for " + EDIT_WINDOW_MINUTES + " minutes after sending.");
-}
-
-function startEdit(id) {
-  const convo = getConvo(activeId);
-  const msg = convo && convo.messages.find((m) => m.id === id);
-  if (!msg) return;
-  if (!canEditMessage(msg)) {
-    editingId = null;
-    renderMessages(convo, true);
-    editExpiredNotice();
-    return;
-  }
-  editingId = id;
-  editingDraft = msg.text || "";
-  renderMessages(convo, true);
-}
-
-function cancelEdit() {
-  editingId = null;
-  editingDraft = "";
-  const convo = getConvo(activeId);
-  if (convo) renderMessages(convo, true);
-}
-
-function saveEdit() {
-  const convo = getConvo(activeId);
-  const msg = convo && convo.messages.find((m) => m.id === editingId);
-  if (!msg) { cancelEdit(); return; }
-
-  if (!canEditMessage(msg)) {
-    cancelEdit();
-    editExpiredNotice();
-    return;
-  }
-
-  const text = editingDraft.trim();
-  const hasFiles = msg.attachments && msg.attachments.length > 0;
-  if (!text && !hasFiles) {
-    const err = messageList.querySelector(".edit-error");
-    if (err) err.textContent = "A message can\u2019t be empty.";
-    return;
-  }
-  if (text === (msg.text || "")) { cancelEdit(); return; }
-  msg.text = text;
-  msg.editedAt = new Date().toISOString();
-  editingId = null;
-  editingDraft = "";
-  renderMessages(convo, true);
-  renderList(); 
-}
-
-function renderMessageEditor() {
-  const box = el("div", "edit-box");
-  const input = el("textarea", "edit-input");
-  input.rows = 2;
-  input.maxLength = 1000;
-  input.value = editingDraft;
-  input.setAttribute("aria-label", "Edit message");
-  input.addEventListener("input", () => { editingDraft = input.value; });
-  input.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      cancelEdit();
-    } else if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      saveEdit();
-    }
-  });
-  box.appendChild(input);
-  box.appendChild(el("p", "edit-error"));
-
-  const actions = el("div", "edit-actions");
-  actions.appendChild(el("span", "edit-hint", "Enter to save \u00b7 Esc to cancel"));
-  const cancel = el("button", "secondary-btn", "Cancel");
-  cancel.type = "button";
-  cancel.addEventListener("click", cancelEdit);
-  const save = el("button", "primary-btn", "Save");
-  save.type = "button";
-  save.addEventListener("click", saveEdit);
-  actions.appendChild(cancel);
-  actions.appendChild(save);
-  box.appendChild(actions);
-
-  return box;
-}
 
 function renderMessages(convo, keepScroll) {
   const previousScroll = messageList.scrollTop;
