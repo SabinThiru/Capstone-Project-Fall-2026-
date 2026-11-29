@@ -341,6 +341,26 @@ function cancelEdit() {
   const convo = getConvo(activeId);
   if (convo) renderMessages(convo, true);
 }
+function saveEdit() {
+  const convo = getConvo(activeId);
+  const msg = convo && convo.messages.find((m) => m.id === editingId);
+  if (!msg) { cancelEdit(); return; }
+
+  if (!canEditMessage(msg)) {
+    cancelEdit();
+    editExpiredNotice();
+    return;
+  }
+
+  const text = editingDraft.trim();
+  const hasFiles = msg.attachments && msg.attachments.length > 0;
+  if (!text && !hasFiles) {
+    const err = messageList.querySelector(".edit-error");
+    if (err) err.textContent = "A message can\u2019t be empty.";
+    return;
+  }
+  if (text === (msg.text || "")) { cancelEdit(); return; }
+
 
 
 function renderMessages(convo, keepScroll) {
