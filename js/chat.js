@@ -335,6 +335,14 @@ function startEdit(id) {
   renderMessages(convo, true);
 }
 
+function cancelEdit() {
+  editingId = null;
+  editingDraft = "";
+  const convo = getConvo(activeId);
+  if (convo) renderMessages(convo, true);
+}
+
+
 function renderMessages(convo, keepScroll) {
   const previousScroll = messageList.scrollTop;
   messageList.replaceChildren();
