@@ -396,6 +396,18 @@ function cancelDelete() {
   if (convo) renderMessages(convo, true);
 }
 
+function confirmDelete(id) {
+  const convo = getConvo(activeId);
+  const msg = convo && convo.messages.find((m) => m.id === id);
+  confirmDeleteId = null;
+  if (!msg) return;
+  if (!canDeleteMessage(msg)) {
+    renderMessages(convo, true);
+    deleteExpiredNotice();
+    return;
+  }
+
+
 function renderMessages(convo, keepScroll) {
   const previousScroll = messageList.scrollTop;
   messageList.replaceChildren();
