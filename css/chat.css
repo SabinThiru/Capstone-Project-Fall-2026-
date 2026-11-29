@@ -405,6 +405,28 @@
 .msg-edit-btn:focus-visible { outline: 2px solid var(--primary-500); outline-offset: 2px; border-radius: 3px; }
 @media (hover: none) { .msg-edit-btn { opacity: 1; } }
 
+/* Delete button */
+.msg-delete-btn { color: #ff8a80; }
+:root[data-theme="light"] .msg-delete-btn { color: #c62828; }
+.delete-confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.delete-confirm-text { font-size: 10px; color: var(--neutral-300); }
+.delete-confirm .msg-edit-btn { opacity: 1; }
+.bubble.deleted {
+  font-style: italic;
+  color: var(--neutral-500);
+  background: transparent;
+  border: 1px dashed var(--border-input);
+}
+.message.mine .bubble.deleted {
+  color: var(--neutral-300);
+  background: transparent;
+  border-color: var(--border-input);
+}
+
 .message.editing { width: min(520px, 78%); }
 .edit-box { width: 100%; }
 .edit-input {
