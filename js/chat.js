@@ -289,9 +289,11 @@ function openConversation(id) {
   messageInput.focus();
 }
 
-const EDIT_WINDOW_MINUTES = 60;
-let editingId = null;  
+const EDIT_WINDOW_MINUTES = 120;
+const DELETE_WINDOW_MINUTES = 60;
+let editingId = null; 
 let editingDraft = ""; 
+let confirmDeleteId = null;
 
 function canEditMessage(msg) {
   return msg.senderId === currentUser.id &&
