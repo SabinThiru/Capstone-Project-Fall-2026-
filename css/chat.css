@@ -415,6 +415,7 @@
 }
 .delete-confirm-text { font-size: 10px; color: var(--neutral-300); }
 .delete-confirm .msg-edit-btn { opacity: 1; }
+
 .bubble.deleted {
   font-style: italic;
   color: var(--neutral-500);
