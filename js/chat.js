@@ -533,8 +533,8 @@ function renderMessages(convo, keepScroll) {
     messageList.appendChild(wrap);
     prev = msg;
   });
-
   messageList.scrollTop = keepScroll ? previousScroll : messageList.scrollHeight;
+
 
   const editor = messageList.querySelector(".edit-input");
   if (editor) {
