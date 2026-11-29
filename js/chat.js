@@ -411,7 +411,19 @@ function confirmDelete(id) {
   renderMessages(convo, true);
   renderList(); 
 }
+function receiveMessageDeleted(chatId, messageId) {
+  const convo = getConvo(chatId);
+  const msg = convo && convo.messages.find((m) => m.id === messageId);
+  if (!msg || msg.deletedAt) return;
+  markMessageDeleted(msg);
+  if (editingId === messageId) { editingId = null; editingDraft = ""; }
+  if (confirmDeleteId === messageId) confirmDeleteId = null;
+  if (chatId === activeId) renderMessages(convo, true);
+  renderList();
+}
 
+function renderMessageEditor() {
+  const box = el("div", "edit-box");
 
 function renderMessages(convo, keepScroll) {
   const previousScroll = messageList.scrollTop;
