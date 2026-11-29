@@ -265,8 +265,9 @@ function openConversation(id) {
   if (!convo) return;
   if (id !== activeId) {
     clearPendingFiles();
-    editingId = null;
+    editingId = null; 
     editingDraft = "";
+    confirmDeleteId = null;
   }
   activeId = id;
   convo.unread = 0;
