@@ -406,6 +406,11 @@ function confirmDelete(id) {
     deleteExpiredNotice();
     return;
   }
+  markMessageDeleted(msg);
+  if (editingId === id) { editingId = null; editingDraft = ""; }
+  renderMessages(convo, true);
+  renderList(); 
+}
 
 
 function renderMessages(convo, keepScroll) {
