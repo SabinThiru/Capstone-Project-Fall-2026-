@@ -306,7 +306,18 @@ function canEditMessage(msg) {
 function canDeleteMessage(msg) {
   return msg.senderId === currentUser.id && !msg.deletedAt && minutesSince(msg) <= DELETE_WINDOW_MINUTES;
 }
+function showComposerNotice(text) {
+  attachError.textContent = text;
+  setTimeout(() => { if (attachError.textContent === text) attachError.textContent = ""; }, 6000);
+}
 
+function editExpiredNotice() {
+  showComposerNotice("That message can no longer be edited \u2014 messages can only be edited for " + EDIT_WINDOW_MINUTES + " minutes after sending.");
+}
+
+function deleteExpiredNotice() {
+  showComposerNotice("That message can no longer be deleted \u2014 messages can only be deleted for " + DELETE_WINDOW_MINUTES + " minutes after sending.");
+}
 
 function renderMessages(convo, keepScroll) {
   const previousScroll = messageList.scrollTop;
