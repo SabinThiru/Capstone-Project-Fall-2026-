@@ -672,6 +672,7 @@ function renderMessageFiles(attachments) {
 }
 
 function messagePreview(msg) {
+  if (msg.deletedAt) return "Message deleted";
   if (msg.text) return msg.text;
   const files = msg.attachments || [];
   if (files.length === 0) return "";
