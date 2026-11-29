@@ -467,9 +467,6 @@ function renderMessages(convo, keepScroll) {
     messageList.appendChild(empty);
     return;
   }
-
-  
-
   let prev = null;
   convo.messages.forEach((msg) => {
     if (!prev || !sameDay(prev.sentAt, msg.sentAt)) {
@@ -478,7 +475,7 @@ function renderMessages(convo, keepScroll) {
 
     const mine = msg.senderId === currentUser.id;
     const newSender = !prev || prev.senderId !== msg.senderId || !sameDay(prev.sentAt, msg.sentAt);
-    const editing = mine && msg.id === editingId;
+    const editing = mine && !msg.deletedAt && msg.id === editingId;
 
     const wrap = el("div", "message" + (mine ? " mine" : "") + (newSender ? " new-sender" : "") + (editing ? " editing" : ""));
     if (!mine && convo.type === "group" && newSender) {
@@ -487,6 +484,11 @@ function renderMessages(convo, keepScroll) {
 
     if (editing) {
       wrap.appendChild(renderMessageEditor());
+    } else if (msg.deletedAt) {
+      wrap.appendChild(el("div", "bubble deleted", mine ? "You deleted this message" : "This message was deleted"));
+      const meta = el("div", "message-meta");
+      meta.appendChild(el("span", "message-time", formatTime(msg.sentAt)));
+      wrap.appendChild(meta);
     } else {
       const bubble = el("div", "bubble");
       if (msg.text) bubble.appendChild(el("div", "bubble-text", msg.text));
