@@ -422,8 +422,39 @@ function receiveMessageDeleted(chatId, messageId) {
   renderList();
 }
 
-function renderMessageEditor() {
-  const box = el("div", "edit-box");
+  const input = el("textarea", "edit-input");
+  input.rows = 2;
+  input.maxLength = 1000;
+  input.value = editingDraft;
+  input.setAttribute("aria-label", "Edit message");
+  input.addEventListener("input", () => { editingDraft = input.value; });
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      cancelEdit();
+    } else if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      saveEdit();
+    }
+  });
+  box.appendChild(input);
+
+  box.appendChild(el("p", "edit-error"));
+
+  const actions = el("div", "edit-actions");
+  actions.appendChild(el("span", "edit-hint", "Enter to save \u00b7 Esc to cancel"));
+  const cancel = el("button", "secondary-btn", "Cancel");
+  cancel.type = "button";
+  cancel.addEventListener("click", cancelEdit);
+  const save = el("button", "primary-btn", "Save");
+  save.type = "button";
+  save.addEventListener("click", saveEdit);
+  actions.appendChild(cancel);
+  actions.appendChild(save);
+  box.appendChild(actions);
+
+  return box;
+}
 
 function renderMessages(convo, keepScroll) {
   const previousScroll = messageList.scrollTop;
@@ -436,6 +467,8 @@ function renderMessages(convo, keepScroll) {
     messageList.appendChild(empty);
     return;
   }
+
+  
 
   let prev = null;
   convo.messages.forEach((msg) => {
