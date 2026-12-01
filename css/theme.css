@@ -434,3 +434,41 @@
   --focus-ring: rgba(160, 68, 13, 0.25);
 }
 
+/* Keep text readable on colored or inverted buttons */
+:root[data-theme][data-palette] :is(.logo-mark, .user-avatar, .avatar-pencil,
+  .profile-picture-preview, .btn-primary, .primary-button, .add-event-button,
+  .save-button, .upcoming-count, .bell-badge, .day-column.is-today .day-number,
+  .filter-button.selected, .filter-button:hover, .day-chip input:checked + span,
+  .terms-logo-mark, .terms-primary-button, .new-group-btn, .tab.active,
+  .convo-avatar, .unread-badge, .send-btn, .primary-btn, .message.mine .bubble) {
+  color: var(--on-brand);
+}
+:root[data-theme][data-palette] :is(.schedule-page, .event-dialog) :is(.secondary-button, .small-button, .outline-button):hover {
+  color: var(--on-brand);
+  background: var(--brand-fill);
+}
+:root[data-theme][data-palette] .event-dialog .cancel-button:hover { color: var(--on-brand); }
+:root[data-theme][data-palette] .record-actions button:hover { color: var(--on-brand); }
+:root[data-theme][data-palette] .switch input:checked + .switch-track::after {
+  background: var(--on-brand);
+}
+:root[data-theme][data-palette] :is(.input-wrap input:focus, .text-input:focus-visible,
+  .setting-row select:focus-visible, .composer textarea:focus) {
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+:root[data-theme][data-palette] :is(select, input[type="date"], input[type="time"], input[type="month"]) {
+  color-scheme: inherit;
+}
+:root[data-theme][data-palette] .terms-primary-button:hover { background: var(--brand-fill-hover); }
+:root[data-theme][data-palette] .day-column.is-today .day-header { background: var(--surface-brand); }
+:root[data-theme][data-palette] .day-empty { color: var(--neutral-500); }
+:root[data-theme][data-palette] .field-group :is(input, textarea)::placeholder { color: var(--neutral-500); }
+:root[data-theme="dark"][data-palette] { --calendar-default-label: #ffffff; }
+:root[data-theme="light"][data-palette] { --calendar-default-label: var(--neutral-000); }
+:root[data-theme="light"][data-palette] :is(.form-error, .delete-button,
+  .record-actions button.danger-action) { color: #a52230; }
+:root[data-theme="light"][data-palette] .record-actions button.danger-action:hover { color: var(--on-brand); }
+:root[data-theme][data-palette="contrast"] :is(.error-text, .form-status.error, .form-error) {
+  color: var(--neutral-000);
+}
+:root[data-theme][data-palette="contrast"] .profile-avatar-trigger:focus-visible { outline: 3px solid var(--neutral-000); }
