@@ -20,3 +20,30 @@
   }
   let mode = cleanMode(read(MODE_KEY));
   let palette = cleanPalette(read(PALETTE_KEY));
+
+ function apply() {
+    const appearance = mode === "system" ? (device.matches ? "dark" : "light") : mode;
+    root.dataset.theme = appearance;
+    root.dataset.themeMode = mode;
+    root.dataset.palette = palette;
+  }
+  function save(value) {
+    mode = cleanMode(value);
+    const persisted = write(MODE_KEY, mode);
+    apply();
+    return persisted;
+  }
+  function savePalette(value) {
+    palette = cleanPalette(value);
+    const persisted = write(PALETTE_KEY, palette);
+    apply();
+    return persisted;
+  }
+
+  function adoptBackendMode(value) {
+    if (!modes.has(read(MODE_KEY)) && modes.has(value)) {
+      save(value);
+    }
+  }
+  if (device.addEventListener) device.addEventListener("change", apply);
+  else if (device.addListener) device.addListener(apply);
