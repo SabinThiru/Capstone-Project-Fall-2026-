@@ -47,3 +47,25 @@
   }
   if (device.addEventListener) device.addEventListener("change", apply);
   else if (device.addListener) device.addListener(apply);
+
+  window.addEventListener("storage", event => {
+    if (event.key === MODE_KEY || event.key === null) mode = cleanMode(read(MODE_KEY));
+    if (event.key === PALETTE_KEY || event.key === null) palette = cleanPalette(read(PALETTE_KEY));
+    apply();
+  });
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) {
+      const storedMode = read(MODE_KEY);
+      const storedPalette = read(PALETTE_KEY);
+      if (modes.has(storedMode)) mode = storedMode;
+      if (storedPalette !== null) palette = cleanPalette(storedPalette);
+      apply();
+    }
+  });
+  window.CampusPathTheme = {
+    save, savePalette, adoptBackendMode,
+    saved: () => mode,
+    savedPalette: () => palette
+  };
+  apply();
+})();
