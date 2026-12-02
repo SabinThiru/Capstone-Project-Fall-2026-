@@ -15,6 +15,8 @@ import com.campuspath.backend.user.UserDtos.*;
 @Service
 public class UserService {
 
+    public static final String TERMS_VERSION = "1.1";
+
     private final UserRepository users;
     private final UserSettingsRepository settings;
     private final UniversityRepository universities;
@@ -27,7 +29,7 @@ public class UserService {
 
 
     @Transactional
-    public UserResponse register(String cognitoSub, String tokenEmail, RegisterRequest req) {
+    public UserResponse register(String cognitoSub, String tokenEmail, boolean tokenEmailVerified, RegisterRequest req) {
         if (tokenEmail == null || tokenEmail.isBlank()) {
             throw ApiException.badRequest("Token has no email. Send the Cognito ID token, not the access token.");
         }
@@ -50,14 +52,26 @@ public class UserService {
             throw ApiException.conflict("This EUID is already registered at " + university.getName());
         }
 
-        User user = users.saveAndFlush(new User(cognitoSub, university, email, fullName, euid));
+        User newUser = new User(cognitoSub, university, email, fullName, euid);
+        newUser.acceptTerms(TERMS_VERSION);
+        if (tokenEmailVerified) newUser.markEmailVerified();
+        User user = users.saveAndFlush(newUser);
         settings.save(new UserSettings(user, university.getTimezone()));
         return UserResponse.from(user);
     }
 
-    @Transactional(readOnly = true)
-    public UserResponse getMe(String cognitoSub) {
-        return UserResponse.from(findUser(cognitoSub));
+    @Transactional
+    public UserResponse getMe(String cognitoSub, boolean tokenEmailVerified) {
+        User user = findUser(cognitoSub);
+        if (tokenEmailVerified) user.markEmailVerified();
+        return UserResponse.from(user);
+    }
+
+    @Transactional
+    public UserResponse updateProfile(String cognitoSub, UpdateProfileRequest req) {
+        User user = findUser(cognitoSub);
+        user.setFullName(req.fullName().trim());
+        return UserResponse.from(user);
     }
 
     @Transactional(readOnly = true)
@@ -78,7 +92,8 @@ public class UserService {
         s.setNotificationsEnabled(req.notificationsEnabled());
         s.setEmailRemindersEnabled(req.emailRemindersEnabled());
         s.setDefaultReminderMinutes(req.defaultReminderMinutes());
-        return SettingsResponse.from(s);
+        if (req.colorPalette() != null) s.setColorPalette(req.colorPalette());
+            return SettingsResponse.from(s);
     }
 
     private User findUser(String cognitoSub) {

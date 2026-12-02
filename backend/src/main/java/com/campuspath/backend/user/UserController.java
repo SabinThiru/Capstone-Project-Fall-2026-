@@ -23,13 +23,13 @@ public class UserController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public UserResponse register(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody RegisterRequest body) {
-        return userService.register(jwt.getSubject(), jwt.getClaimAsString("email"), body);
+        return userService.register(jwt.getSubject(), jwt.getClaimAsString("email"), emailVerified(jwt), body);
     }
 
 
     @GetMapping
     public UserResponse me(@AuthenticationPrincipal Jwt jwt) {
-        return userService.getMe(jwt.getSubject());
+        return userService.getMe(jwt.getSubject(), emailVerified(jwt));
     }
 
     @GetMapping("/settings")
@@ -42,4 +42,15 @@ public class UserController {
                                            @Valid @RequestBody UpdateSettingsRequest body) {
         return userService.updateSettings(jwt.getSubject(), body);
     }
+
+    @PutMapping
+    public UserResponse updateProfile(@AuthenticationPrincipal Jwt jwt,
+                                      @Valid @RequestBody UpdateProfileRequest body) {
+        return userService.updateProfile(jwt.getSubject(), body);
+    }
+
+    private static boolean emailVerified(Jwt jwt) {
+        return Boolean.TRUE.equals(jwt.getClaimAsBoolean("email_verified"));
+    }
 }
+
