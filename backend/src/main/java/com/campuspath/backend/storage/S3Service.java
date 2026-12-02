@@ -1,4 +1,5 @@
 
+
 package com.campuspath.backend.storage;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -6,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.core.ResponseBytes;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.*;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
@@ -13,9 +15,9 @@ import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignReques
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.Duration;
-import java.util.UUID;
 
 @Service
 public class S3Service {
@@ -32,7 +34,28 @@ public class S3Service {
         this.s3Presigner = s3Presigner;
     }
 
-    // Upload profile picture
+    // Generate a consistent key for each student
+    public String getProfilePictureKey(String userId) {
+        return "profiles/" + userId + "/profile.jpg";
+    }
+    // Check whether a student has a profile picture
+    public boolean profilePictureExists(String userId) {
+
+        String key = getProfilePictureKey(userId);
+
+        ListObjectsV2Request request =
+                ListObjectsV2Request.builder()
+                        .bucket(bucketName)
+                        .prefix(key)
+                        .build();
+
+        return s3Client.listObjectsV2(request)
+                .contents()
+                .stream()
+                .anyMatch(object -> object.key().equals(key));
+    }
+
+    // Upload or replace profile picture
     public String uploadProfilePicture(
             MultipartFile file, String userId)
             throws IOException {
@@ -48,45 +71,80 @@ public class S3Service {
         }
 
         String contentType = file.getContentType();
-        String extension;
 
-        if ("image/jpeg".equals(contentType)) {
-            extension = ".jpg";
-        } else if ("image/png".equals(contentType)) {
-            extension = ".png";
-        } else {
+        if (!"image/jpeg".equals(contentType)
+                && !"image/png".equals(contentType)) {
             throw new IllegalArgumentException(
                     "Only JPG and PNG images are allowed");
         }
 
-        // Basic image-content validation
-        try (var input = file.getInputStream()) {
-            BufferedImage image = ImageIO.read(input);
+        BufferedImage image;
 
-            if (image == null) {
-                throw new IllegalArgumentException(
-                        "Invalid image file");
-            }
+        try (var input = file.getInputStream()) {
+            image = ImageIO.read(input);
         }
 
-        String key = "profiles/" + userId + "/"
-                + UUID.randomUUID() + extension;
+        if (image == null) {
+            throw new IllegalArgumentException(
+                    "Invalid image file");
+        }
+
+        // Convert the image to JPEG
+        BufferedImage jpegImage = new BufferedImage(
+                image.getWidth(),
+                image.getHeight(),
+                BufferedImage.TYPE_INT_RGB
+        );
+
+        var graphics = jpegImage.createGraphics();
+
+        try {
+            graphics.setColor(java.awt.Color.WHITE);
+            graphics.fillRect(
+                    0, 0,
+                    image.getWidth(),
+                    image.getHeight()
+            );
+            graphics.drawImage(image, 0, 0, null);
+        } finally {
+            graphics.dispose();
+        }
+
+        ByteArrayOutputStream output =
+                new ByteArrayOutputStream();
+
+        ImageIO.write(jpegImage, "jpg", output);
+
+        String key = getProfilePictureKey(userId);
 
         PutObjectRequest request = PutObjectRequest.builder()
                 .bucket(bucketName)
                 .key(key)
-                .contentType(contentType)
+                .contentType("image/jpeg")
+                .cacheControl("no-store")
                 .build();
 
         s3Client.putObject(
                 request,
-                RequestBody.fromBytes(file.getBytes())
+                RequestBody.fromBytes(output.toByteArray())
         );
 
         return key;
     }
 
-    // Generate temporary profile picture URL
+    // Retrieve image directly from S3
+    public ResponseBytes<GetObjectResponse>
+    retrieveProfilePicture(String userId) {
+
+        GetObjectRequest request = GetObjectRequest.builder()
+                .bucket(bucketName)
+                .key(getProfilePictureKey(userId))
+                .build();
+
+        return s3Client.getObjectAsBytes(request);
+    }
+
+    // Generate a temporary signed URL
     public String generatePresignedUrl(String key) {
 
         GetObjectRequest request = GetObjectRequest.builder()
@@ -106,7 +164,7 @@ public class S3Service {
                 .toString();
     }
 
-    // Delete profile picture
+    // Delete an image using its S3 key
     public void deleteProfilePicture(String key) {
 
         DeleteObjectRequest request =
@@ -117,6 +175,12 @@ public class S3Service {
 
         s3Client.deleteObject(request);
     }
+
+    // Delete a student's profile picture
+    public void deleteUserProfilePicture(String userId) {
+        deleteProfilePicture(getProfilePictureKey(userId));
+    }
 }
+
 
 

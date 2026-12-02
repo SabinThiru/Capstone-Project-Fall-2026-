@@ -2,9 +2,9 @@
 package com.campuspath.backend.storage;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 
 import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
@@ -12,12 +12,10 @@ import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 
 import javax.imageio.ImageIO;
+import java.awt.Color;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -28,8 +26,6 @@ class S3ServiceTest {
             named = "RUN_AWS_TESTS",
             matches = "true"
     )
-
-
     @Test
     void testUploadRetrieveAndDelete() throws Exception {
 
@@ -59,80 +55,117 @@ class S3ServiceTest {
             ReflectionTestUtils.setField(
                     service, "bucketName", bucketName);
 
-            // Create a temporary test image
-            BufferedImage image = new BufferedImage(
-                    100, 100, BufferedImage.TYPE_INT_RGB);
-
-            ByteArrayOutputStream output =
-                    new ByteArrayOutputStream();
-
-            ImageIO.write(image, "png", output);
-
-            byte[] imageBytes = output.toByteArray();
-
-            MockMultipartFile file = new MockMultipartFile(
-                    "file",
-                    "test-profile.png",
-                    "image/png",
-                    imageBytes
-            );
-
-            String key = null;
-            HttpClient httpClient = HttpClient.newHttpClient();
+            String userId = "test-" + UUID.randomUUID();
 
             try {
 
-                // TEST 1: Upload
-                key = service.uploadProfilePicture(
-                        file, "test-" + UUID.randomUUID());
+                // TEST 1: Check missing profile picture
+                assertFalse(service.profilePictureExists(userId));
 
-                assertNotNull(key);
+                System.out.println("MISSING PICTURE TEST PASSED");
+
+                // TEST 2: Upload profile picture
+                MockMultipartFile firstImage =
+                        createTestImage(Color.RED);
+
+                String key = service.uploadProfilePicture(
+                        firstImage, userId);
+
+                assertEquals(
+                        "profiles/" + userId + "/profile.jpg",
+                        key
+                );
+
+                assertTrue(service.profilePictureExists(userId));
 
                 System.out.println("UPLOAD SUCCESS: " + key);
 
-                // TEST 2: Retrieve
-                String url = service.generatePresignedUrl(key);
+                // TEST 3: Retrieve profile picture
+                var retrieved =
+                        service.retrieveProfilePicture(userId);
 
-                HttpRequest request = HttpRequest.newBuilder()
-                        .uri(URI.create(url))
-                        .GET()
-                        .build();
+                byte[] firstImageBytes = retrieved.asByteArray();
 
-                HttpResponse<byte[]> response =
-                        httpClient.send(
-                                request,
-                                HttpResponse.BodyHandlers.ofByteArray()
-                        );
+                assertEquals(
+                        "image/jpeg",
+                        retrieved.response().contentType()
+                );
 
-                assertEquals(200, response.statusCode());
-                assertArrayEquals(imageBytes, response.body());
+                BufferedImage decodedImage = ImageIO.read(
+                        new ByteArrayInputStream(firstImageBytes));
+
+                assertNotNull(decodedImage);
+                assertEquals(100, decodedImage.getWidth());
+                assertEquals(100, decodedImage.getHeight());
 
                 System.out.println("RETRIEVAL SUCCESS");
 
-                // TEST 3: Delete
-                service.deleteProfilePicture(key);
+                // TEST 4: Replace profile picture
+                MockMultipartFile secondImage =
+                        createTestImage(Color.BLUE);
 
-                HttpResponse<byte[]> deletedResponse =
-                        httpClient.send(
-                                request,
-                                HttpResponse.BodyHandlers.ofByteArray()
-                        );
+                String replacementKey =
+                        service.uploadProfilePicture(
+                                secondImage, userId);
 
-                assertTrue(
-                        deletedResponse.statusCode() == 403 ||
-                                deletedResponse.statusCode() == 404
-                );
+                assertEquals(key, replacementKey);
+
+                byte[] replacementBytes =
+                        service.retrieveProfilePicture(userId)
+                                .asByteArray();
+
+                assertFalse(java.util.Arrays.equals(
+                        firstImageBytes, replacementBytes));
+
+                System.out.println("REPLACEMENT SUCCESS");
+
+                // TEST 5: Delete profile picture
+                service.deleteUserProfilePicture(userId);
 
                 System.out.println("DELETION SUCCESS");
+
+                // TEST 6: Verify deletion
+                assertFalse(service.profilePictureExists(userId));
+
+                System.out.println("DELETION VERIFIED");
+
                 System.out.println("ALL S3 TESTS PASSED");
 
             } finally {
-                // Clean up even if a test fails
-                if (key != null) {
-                    service.deleteProfilePicture(key);
-                }
+
+                // Clean up temporary test picture
+                service.deleteUserProfilePicture(userId);
             }
         }
+    }
+
+    // Helper method to generate test images
+    private MockMultipartFile createTestImage(Color color)
+            throws Exception {
+
+        BufferedImage image = new BufferedImage(
+                100, 100, BufferedImage.TYPE_INT_RGB);
+
+        var graphics = image.createGraphics();
+
+        try {
+            graphics.setColor(color);
+            graphics.fillRect(0, 0, 100, 100);
+        } finally {
+            graphics.dispose();
+        }
+
+        ByteArrayOutputStream output =
+                new ByteArrayOutputStream();
+
+        ImageIO.write(image, "png", output);
+
+        return new MockMultipartFile(
+                "photo",
+                "test-profile.png",
+                "image/png",
+                output.toByteArray()
+        );
     }
 }
 
