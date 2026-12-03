@@ -26,6 +26,9 @@ function applySavedScheduleTheme() {
 applySavedScheduleTheme();
 
 //Backend API integration
+//Will change to false when backend is integrated
+const PREVIEW_MODE = false;
+const PREVIEW_STORAGE_KEY = "campuspath-schedule-preview";
 
 const API_BASE_URL = "http://localhost:8080";
 const EVENTS_URL = `${API_BASE_URL}/api/schedule/events`;
@@ -57,6 +60,35 @@ const refs = {
   save: document.getElementById("saveEventButton"),
   remove: document.getElementById("deleteEventButton")
 };
+ // Notification bell
+const scheduleNotifications = document.querySelector(".notifications");
+const scheduleBellButton = document.getElementById("bellButton");
+const scheduleNotificationPanel = document.getElementById("notificationPanel");
+
+function setScheduleNotificationPanel(open) {
+  scheduleNotificationPanel.hidden = !open;
+  scheduleBellButton.setAttribute("aria-expanded", String(open));
+}
+
+scheduleBellButton.addEventListener("click", event => {
+  event.stopPropagation();
+  setScheduleNotificationPanel(scheduleNotificationPanel.hidden);
+});
+
+
+document.addEventListener("click", event => {
+  if (!scheduleNotifications.contains(event.target)) {
+    setScheduleNotificationPanel(false);
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !scheduleNotificationPanel.hidden) {
+    setScheduleNotificationPanel(false);
+    scheduleBellButton.focus();
+  }
+});
+
 
 // Schedule data
 
@@ -69,6 +101,167 @@ let shownWeek =startOfWeek(new Date());
 let activeFilter = "all";
 let editingId = null;
 let scheduleReady = false;
+
+// Category manager (will need to be integrated with backend)
+
+const CATEGORY_STORAGE_KEY = "campuspath-schedule-categories-v1";
+const DEFAULT_CATEGORIES = [
+  { id: "class", name: "Classes", color: "#66b366", textColor: "#ffffff" },
+  { id: "work", name: "Work", color: "#88a9c2", textColor: "#ffffff" },
+  { id: "personal", name: "Personal", color: "#e8b66e", textColor: "#ffffff" }
+];
+
+function loadCategories() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CATEGORY_STORAGE_KEY));
+    if (Array.isArray(saved) && saved.length && saved.every(c =>
+      c && typeof c.id === "string" && typeof c.name === "string" &&
+      /^#[0-9a-f]{6}$/i.test(c.color) && /^#[0-9a-f]{6}$/i.test(c.textColor)
+    )) return saved;
+  } catch (error) {
+  }
+  return DEFAULT_CATEGORIES.map(c => ({ ...c }));
+}
+
+let categories = loadCategories();
+
+function categoryFor(id) {
+  return categories.find(c => c.id === id) ||
+    { id: "unknown", name: "Other", color: "#889b91", textColor: "#ffffff" };
+}
+
+function categoryName(id) { return categoryFor(id).name; }
+
+function saveCategories() {
+  try {
+    localStorage.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(categories));
+  } catch (error) {
+    showStatus("Category preferences can't be saved at this time.", true);
+  }
+}
+
+function categoryBackground(hex) {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return `rgba(${r}, ${g}, ${b}, 0.20)`;
+}
+
+function applyCategoryStyle(element, id, overrideColor = null) {
+  const cat = categoryFor(id);
+  const color = overrideColor || cat.color;
+  const isLight =
+    document.documentElement.getAttribute("data-theme") === "light";
+  const labelColor =
+    isLight && cat.textColor.toLowerCase() === "#ffffff"
+      ? "#14261b"
+      : cat.textColor;
+
+  element.style.borderLeftColor = color;
+  element.style.backgroundColor = categoryBackground(color);
+  element.style.color = labelColor;
+  element.style.setProperty("--event-label-color", labelColor);
+}
+
+
+function makeCategoryDot(cat) {
+  const dot = makeElement("span", "filter-dot");
+  dot.style.backgroundColor = cat.color;
+  dot.setAttribute("aria-hidden", "true");
+  return dot;
+}
+
+function renderCategoryControls() {
+  const filters = document.getElementById("eventFilters");
+  const manage = document.getElementById("manageCategoriesButton");
+  filters.replaceChildren();
+
+  const all = makeElement("button", "filter-button", "All events");
+  all.type = "button";
+  all.dataset.filter = "all";
+  filters.append(all);
+  all.addEventListener("click", () => selectFilter("all"));
+
+  categories.forEach(cat => {
+    const button = makeElement("button", "filter-button");
+    button.type = "button";
+    button.dataset.filter = cat.id;
+    button.append(makeCategoryDot(cat), document.createTextNode(cat.name));
+    button.addEventListener("click", () => selectFilter(cat.id));
+    filters.appendChild(button);
+  });
+  filters.appendChild(manage);
+
+  if (activeFilter !== "all" && !categories.some(c => c.id === activeFilter)) {
+    activeFilter = "all";
+  }
+  filters.querySelectorAll("[data-filter]").forEach(button => {
+    const selected = button.dataset.filter === activeFilter;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+
+  const legend = document.getElementById("categoryLegend");
+  legend.replaceChildren();
+  categories.forEach(cat => {
+    const item = makeElement("span", "legend-item");
+    item.append(makeCategoryDot(cat), document.createTextNode(" " + cat.name));
+    legend.appendChild(item);
+  });
+
+  [document.getElementById("eventType"), document.getElementById("commitmentType")]
+    .forEach(select => {
+      const previous = select.value;
+      select.replaceChildren(...categories.map(cat => new Option(cat.name, cat.id)));
+      if (categories.some(cat => cat.id === previous)) select.value = previous;
+    });
+}
+
+// Prevent event and commitment time conflict
+
+function timesOverlap(aStart, aEnd, bStart, bEnd) {
+  return aStart.slice(0, 5) < bEnd.slice(0, 5) &&
+    bStart.slice(0, 5) < aEnd.slice(0, 5);
+}
+
+function weekdayNumber(dateString) {
+  return ((parseDate(dateString).getDay() + 6) % 7) + 1;
+}
+
+function findEventConflict(data, excludeEventId = null) {
+  const existing = events.find(e =>
+    String(e.id) !== String(excludeEventId) &&
+    e.eventDate === data.eventDate &&
+    timesOverlap(data.startTime, data.endTime, e.startTime, e.endTime)
+  );
+  if (existing) return existing;
+
+  return commitments.find(c =>
+    Number(c.dayOfWeek) === weekdayNumber(data.eventDate) &&
+    c.startDate <= data.eventDate && c.endDate >= data.eventDate &&
+    timesOverlap(data.startTime, data.endTime, c.startTime, c.endTime)
+  );
+}
+
+function findCommitmentConflict(data, excludeCommitmentId = null) {
+  const existing = commitments.find(c =>
+    String(c.id) !== String(excludeCommitmentId) &&
+    Number(c.dayOfWeek) === Number(data.dayOfWeek) &&
+    c.startDate <= data.endDate && data.startDate <= c.endDate &&
+    timesOverlap(data.startTime, data.endTime, c.startTime, c.endTime)
+  );
+  if (existing) return existing;
+
+  return events.find(e =>
+    e.eventDate >= data.startDate && e.eventDate <= data.endDate &&
+    weekdayNumber(e.eventDate) === Number(data.dayOfWeek) &&
+    timesOverlap(data.startTime, data.endTime, e.startTime, e.endTime)
+  );
+}
+
+function conflictMessage(item) {
+  return `Time conflict: “${item.title}” already uses ${formatTime(item.startTime)} – ${formatTime(item.endTime)}. Please schedule this at a different time.`;
+}
 
 // Date helpers
 
@@ -275,9 +468,7 @@ function renderWeek() {
 
         button.type = "button";
 
-        if (event.color) {
-          button.style.borderLeftColor = event.color;
-        }
+        applyCategoryStyle(button, event.eventType, event.color);
 
         button.setAttribute(
           "aria-label",
@@ -384,9 +575,7 @@ function renderUpcoming() {
 
     stripe.setAttribute("aria-hidden", "true");
 
-    if (event.color) {
-      stripe.style.backgroundColor = event.color;
-    }
+    stripe.style.backgroundColor = event.color || categoryFor(event.eventType).color;
 
     const body = makeElement("div", "upcoming-body");
 
@@ -453,32 +642,120 @@ function requireToken() {
 
   return token;
 }
+// Preview data 
+function loadPreviewData() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PREVIEW_STORAGE_KEY));
+    if (saved && Array.isArray(saved.events) &&
+        Array.isArray(saved.commitments) && Array.isArray(saved.terms) &&
+        Array.isArray(saved.options)) {
+      return saved;
+    }
+  } catch (error) {
+ 
+  }
+  return { events: [], commitments: [], terms: [], options: [], nextId: 1 };
+}
+
+let previewData = loadPreviewData();
+
+function savePreviewData() {
+  try {
+    localStorage.setItem(PREVIEW_STORAGE_KEY, JSON.stringify(previewData));
+  } catch (error) {
+    showStatus("Preview changes may not remain after closing the browser.", true);
+  }
+}
+
+async function previewRequest(url, options = {}) {
+  const path = new URL(url).pathname;
+  const method = options.method || "GET";
+  const data = options.body ? JSON.parse(options.body) : null;
+
+  if (path === "/api/users/me") return { fullName: "Student" };
+  if (path === "/api/users/me/settings") return { theme: "dark" };
+
+  const collections = [
+    ["/api/schedule/events", "events"],
+    ["/api/schedule/commitments", "commitments"],
+    ["/api/schedule/terms", "terms"],
+    ["/api/schedule/generated", "options"]
+  ];
+
+  for (const [base, key] of collections) {
+    if (path !== base && !path.startsWith(base + "/")) continue;
+    const records = previewData[key];
+    const remainder = path.slice(base.length).replace(/^\//, "");
+    const id = Number(remainder.split("/")[0]);
+
+    if (method === "GET") {
+      if (key === "options") {
+        const termId = Number(new URL(url).searchParams.get("termId"));
+        return records.filter(item => item.termId === termId);
+      }
+      return records;
+    }
+
+    if (method === "POST" && remainder.endsWith("/select") && key === "options") {
+      const selected = records.find(item => item.id === id);
+      if (!selected) throw new Error("Schedule was not found.");
+      records.forEach(item => {
+        if (item.termId === selected.termId) item.isSelected = item.id === id;
+      });
+      savePreviewData();
+      return selected;
+    }
+
+    if (method === "POST" && !remainder) {
+      const created = { ...data, id: previewData.nextId++ };
+      if (key === "options") {
+        created.isSelected = false;
+        created.score = null;
+        created.createdAt = new Date().toISOString();
+      }
+      records.push(created);
+      savePreviewData();
+      return created;
+    }
+
+    const index = records.findIndex(item => item.id === id);
+    if (index === -1) throw new Error("The selected item was not found.");
+    if (method === "PUT") {
+      records[index] = { ...records[index], ...data };
+      savePreviewData();
+      return records[index];
+    }
+    if (method === "DELETE") {
+      records.splice(index, 1);
+      savePreviewData();
+      return null;
+    }
+  }
+  throw new Error("This feature is not available in preview mode.");
+}
 
 // API Requests
 
 async function apiRequest(url, options = {}) {
-  const token = requireToken();
+  if (PREVIEW_MODE) return previewRequest(url, options);
 
-  if (!token) {
-    throw new Error("Please log in again.");
-  }
+  const token = sessionStorage.getItem("idToken");
 
   const response = await fetch(url, {
     ...options,
     headers: {
-      Authorization: `Bearer ${token}`,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(options.body
         ? { "Content-Type": "application/json" }
         : {})
     }
   });
 
-  if (response.status === 401) {
-    sessionStorage.removeItem("idToken");
-    window.location.replace("login.html");
 
-    throw new Error("Your login has expired. Please log in again.");
-  }
+ if (response.status === 401) {
+  throw new Error("Backend requires authentication (401 Unauthorized).");
+}
+
 
   if (!response.ok) {
     let detail = "";
@@ -541,7 +818,7 @@ async function loadEvents() {
 // Initialize schedule
 
 async function initialize() {
-  if (!requireToken()) return;
+
 
   try {
     const [
@@ -567,7 +844,7 @@ async function initialize() {
     }
 
 // Apply student's theme independently
-    void syncScheduleTheme();
+     if (!PREVIEW_MODE) void syncScheduleTheme();
 
     const name = profile.fullName || "Student";
 
@@ -616,7 +893,13 @@ function openAddDialog() {
   refs.save.textContent = "Save event";
   refs.remove.hidden = true;
 
-  refs.date.value = dateKey(new Date());
+  
+  const today = new Date();
+  refs.date.value = dateKey(
+    dateKey(today) >= dateKey(shownWeek) &&
+    dateKey(today) <= dateKey(addDays(shownWeek, 6)) ? today : shownWeek
+  );
+
   refs.start.value = "09:00";
   refs.end.value = "10:00";
 
@@ -662,7 +945,7 @@ function setFormBusy(busy) {
     : (editingId === null ? "Save event" : "Save changes");
 }
 
-// save events
+// Save events
 
 refs.form.addEventListener("submit", async event => {
   event.preventDefault();
@@ -693,6 +976,12 @@ refs.form.addEventListener("submit", async event => {
     return;
   }
 
+  const conflict = findEventConflict(data, editingId);
+  if (conflict) {
+    refs.formError.textContent = conflictMessage(conflict);
+    return;
+  }
+
   const isEditing = editingId !== null;
   const url = isEditing
     ? `${EVENTS_URL}/${editingId}`
@@ -708,6 +997,7 @@ refs.form.addEventListener("submit", async event => {
 
     shownWeek = startOfWeek(parseDate(data.eventDate));
 
+    selectFilter("all");
     await loadEvents();
     refs.dialog.close();
 
@@ -805,21 +1095,170 @@ document
   });
 
 // Event filters
+function selectFilter(filter) {
+  activeFilter = filter;
+   document.querySelectorAll("[data-filter]").forEach(button => {
+    const selected = button.dataset.filter === filter;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+  render();
+}
 
-document.querySelectorAll(".filter-button").forEach(button => {
-  button.addEventListener("click", () => {
-    activeFilter = button.dataset.filter;
+const categoryDialog = document.getElementById("categoryDialog");
+const categoryRows = document.getElementById("categoryRows");
+const categoryError = document.getElementById("categoryError");
 
-    document.querySelectorAll(".filter-button").forEach(item => {
-      const selected = item === button;
+function refreshCategories(redrawRows = true) {
+  saveCategories();
+  renderCategoryControls();
+  if (redrawRows) renderCategoryRows();
+  render();
+  renderCommitments();
+}
 
-      item.classList.toggle("selected", selected);
-      item.setAttribute("aria-pressed", String(selected));
+function renderCategoryRows() {
+  categoryRows.replaceChildren();
+  categories.forEach(cat => {
+    const row = makeElement("div", "category-editor-row");
+    const name = document.createElement("input");
+    name.type = "text";
+    name.value = cat.name;
+    name.maxLength = 32;
+    name.setAttribute("aria-label", `Name for ${cat.name}`);
+    name.addEventListener("change", () => {
+      const updated = name.value.trim();
+      if (!updated || categories.some(c => c.id !== cat.id && c.name.toLowerCase() === updated.toLowerCase())) {
+        categoryError.textContent = "Choose a different, non-empty category name.";
+        name.value = cat.name;
+        return;
+      }
+      cat.name = updated;
+      categoryError.textContent = "";
+      // Do not remove the focused input while its change event is firing.
+      refreshCategories(false);
     });
 
-    render();
+    const color = document.createElement("input");
+    color.type = "color";
+    color.value = cat.color;
+    color.setAttribute("aria-label", `Calendar color for ${cat.name}`);
+    color.addEventListener("change", () => {
+      const oldColor = cat.color;
+      cat.color = color.value;
+      // Keep weekly commitments synchronized when they were using the category default.
+      commitments.forEach(c => {
+        if (c.commitmentType === cat.id && c.color === oldColor) c.color = cat.color;
+      });
+      if (PREVIEW_MODE) {
+        previewData.commitments.forEach(c => {
+          if (c.commitmentType === cat.id && c.color === oldColor) c.color = cat.color;
+        });
+        savePreviewData();
+      }
+      refreshCategories(false);
+    });
+
+    const label = document.createElement("input");
+    label.type = "color";
+    label.value = cat.textColor;
+    label.setAttribute("aria-label", `Text color for ${cat.name}`);
+    label.addEventListener("change", () => {
+      cat.textColor = label.value;
+      refreshCategories(false);
+    });
+
+    const del = makeElement("button", "delete-button", "Delete");
+    del.type = "button";
+    del.setAttribute("aria-label", `Delete ${cat.name} category`);
+    del.addEventListener("click", () => deleteCategory(cat.id));
+    row.append(name, color, label, del);
+    categoryRows.appendChild(row);
   });
+}
+
+function deleteCategory(id) {
+  if (!PREVIEW_MODE) {
+    categoryError.textContent = "Deleting categories requires backend support. Turn preview mode back on to test this feature.";
+    return;
+  }
+  if (categories.length < 2) {
+    categoryError.textContent = "Keep at least one category available.";
+    return;
+  }
+  const cat = categoryFor(id);
+  const replacement = categories.find(c => c.id !== id);
+  const used = events.filter(e => e.eventType === id).length +
+    commitments.filter(c => c.commitmentType === id).length;
+  const prompt = used
+    ? `Delete “${cat.name}”? ${used} scheduled item(s) will move to “${replacement.name}”.`
+    : `Delete “${cat.name}” category?`;
+  if (!window.confirm(prompt)) return;
+
+  events.forEach(e => { if (e.eventType === id) e.eventType = replacement.id; });
+  commitments.forEach(c => { if (c.commitmentType === id) { c.commitmentType = replacement.id; c.color = replacement.color; } });
+  previewData.events.forEach(e => { if (e.eventType === id) e.eventType = replacement.id; });
+  previewData.commitments.forEach(c => { if (c.commitmentType === id) { c.commitmentType = replacement.id; c.color = replacement.color; } });
+  savePreviewData();
+  categories = categories.filter(c => c.id !== id);
+  categoryError.textContent = "";
+  refreshCategories();
+}
+
+document.getElementById("manageCategoriesButton").addEventListener("click", () => {
+  categoryError.textContent = "";
+  renderCategoryRows();
+  categoryDialog.showModal();
 });
+document.getElementById("closeCategoryButton").addEventListener("click", () => categoryDialog.close());
+document.getElementById("doneCategoriesButton").addEventListener("click", () => categoryDialog.close());
+
+document.getElementById("newCategoryForm").addEventListener("submit", e => {
+  e.preventDefault();
+  if (!PREVIEW_MODE) {
+    categoryError.textContent = "Custom categories need backend support. Turn preview mode back on to test adding them.";
+    return;
+  }
+  const name = document.getElementById("newCategoryName").value.trim();
+  if (!name || categories.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+    categoryError.textContent = "Choose a unique category name.";
+    return;
+  }
+  const id = `custom-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+  categories.push({
+    id,
+    name,
+    color: document.getElementById("newCategoryColor").value,
+    textColor: document.getElementById("newCategoryTextColor").value
+  });
+  document.getElementById("newCategoryForm").reset();
+  categoryError.textContent = "";
+  refreshCategories();
+});
+
+document.getElementById("resetCategoriesButton").addEventListener("click", () => {
+  if (!PREVIEW_MODE) {
+    categoryError.textContent = "Restoring categories requires backend support. Use Preview Mode to test this feature.";
+    return;
+  }
+  if (!window.confirm("Restore Classes, Work, and Personal with their original colors? Items in custom or deleted categories will move to Personal.")) return;
+  const defaults = new Set(DEFAULT_CATEGORIES.map(c => c.id));
+  events.forEach(e => { if (!defaults.has(e.eventType)) e.eventType = "personal"; });
+  commitments.forEach(c => {
+    if (!defaults.has(c.commitmentType)) { c.commitmentType = "personal"; c.color = "#e8b66e"; }
+  });
+  previewData.events.forEach(e => { if (!defaults.has(e.eventType)) e.eventType = "personal"; });
+  previewData.commitments.forEach(c => {
+    if (!defaults.has(c.commitmentType)) { c.commitmentType = "personal"; c.color = "#e8b66e"; }
+  });
+  savePreviewData();
+  categories = DEFAULT_CATEGORIES.map(c => ({ ...c }));
+  categoryError.textContent = "";
+  refreshCategories();
+});
+
+renderCategoryControls();
+
 
 // Logout
 
@@ -831,10 +1270,6 @@ document
     window.location.replace("login.html");
   });
 
-// Start schedule page
-
-render();
-initialize();
 
 // Weekly commitments
 
@@ -897,7 +1332,7 @@ function renderCommitments() {
       makeElement(
         "p",
         "record-meta",
-        `${c.startDate} to ${c.endDate} · ${c.commitmentType}`
+        `${c.startDate} to ${c.endDate} · ${categoryName(c.commitmentType)}`
       )
     );
 
@@ -968,7 +1403,7 @@ function openCommitmentDialog(id = null) {
     byId("commitmentEndDate").value =
       dateKey(addDays(new Date(), 90));
 
-    byId("commitmentColor").value = typeColors.class;
+    byId("commitmentColor").value = categoryFor(byId("commitmentType").value).color;
   }
 
   commitmentDialog.showModal();
@@ -980,7 +1415,7 @@ function openCommitmentDialog(id = null) {
 byId("commitmentType").addEventListener("change", () => {
   if (editingCommitmentId === null) {
     byId("commitmentColor").value =
-      typeColors[byId("commitmentType").value];
+      categoryFor(byId("commitmentType").value).color;
   }
 });
 
@@ -1015,6 +1450,18 @@ commitmentForm.addEventListener("submit", async e => {
     return;
   }
 
+   if (!data.title) {
+    error.textContent = "Please enter a commitment.";
+    return;
+  }
+
+  const conflict = findCommitmentConflict(data, editingCommitmentId);
+  if (conflict) {
+    error.textContent = conflictMessage(conflict);
+    return;
+  }
+
+  
   const id = editingCommitmentId;
   const save = byId("saveCommitmentButton");
 
@@ -1033,9 +1480,14 @@ commitmentForm.addEventListener("submit", async e => {
 
     commitments = await apiRequest(COMMITMENTS_URL);
 
+    let firstDay = parseDate(data.startDate);
+    while (((firstDay.getDay() + 6) % 7) + 1 !== data.dayOfWeek) {
+      firstDay = addDays(firstDay, 1);
+    }
+    shownWeek = startOfWeek(firstDay);
     commitmentDialog.close();
 
-    render();
+    selectFilter("all");
     renderCommitments();
 
     showStatus(
@@ -1049,6 +1501,7 @@ commitmentForm.addEventListener("submit", async e => {
     save.disabled = false;
   }
 });
+
 
 // Delete commitments
 
@@ -1104,42 +1557,115 @@ byId("quickCommitmentButton").addEventListener(
 
 // Academic terms and schedule options
 
+// Show current and upcoming semesters using the current year.
+function upcomingSemesters() {
+  const today = new Date();
+  const month = today.getMonth();
+  const season = month < 5 ? 0 : month < 8 ? 1 : 2;
+  const seasons = ["Spring", "Summer", "Fall"];
+  const startMonths = [0, 5, 8];
+  const endMonths = [4, 7, 11];
+  const terms = [];
+
+  for (let i = 0; i < 6; i++) {
+    const position = today.getFullYear() * 3 + season + i;
+    const year = Math.floor(position / 3);
+    const index = position % 3;
+    const name = `${seasons[index]} ${year}`;
+    const startDate = dateKey(new Date(year, startMonths[index], 1));
+    const endDate = dateKey(new Date(year, endMonths[index] + 1, 0));
+    terms.push({ name, startDate, endDate });
+  }
+  return terms;
+}
+
+
+async function chooseTerm() {
+  const value = byId("termSelect").value;
+  if (!value.startsWith("suggest:")) return;
+
+  const name = value.slice("suggest:".length);
+  const term = upcomingSemesters().find(item => item.name === name);
+  if (!term) return;
+
+  const created = await apiRequest(TERMS_URL, {
+    method: "POST",
+    body: JSON.stringify(term)
+  });
+  academicTerms = await apiRequest(TERMS_URL);
+  renderTermSelect(created.id);
+}
+
+
 function renderTermSelect(preferId = null) {
   const select = byId("termSelect");
   const previous = String(preferId ?? select.value);
+  const suggested = upcomingSemesters();
+  const shownNames = new Set();
 
-  select.replaceChildren(
-    new Option("Select a term", "")
-  );
+  select.replaceChildren(new Option("Choose a semester", ""));
 
+  for (const term of suggested) {
+    const saved = academicTerms.find(item => item.name === term.name);
+    const value = saved ? String(saved.id) : `suggest:${term.name}`;
+    select.appendChild(new Option(term.name, value));
+    shownNames.add(term.name);
+  }
+
+  
   for (const term of academicTerms) {
-    select.appendChild(
-      new Option(term.name, term.id)
-    );
+    if (!shownNames.has(term.name)) {
+      select.appendChild(new Option(term.name, String(term.id)));
+    }
   }
 
-  if (
-    academicTerms.some(t => String(t.id) === previous)
-  ) {
-    select.value = previous;
-  } else if (academicTerms.length) {
-    select.value = String(academicTerms[0].id);
-  }
+  const exists = Array.from(select.options).some(option => option.value === previous);
+  select.value = exists && previous ? previous : select.options[1]?.value || "";
 }
 
 async function loadOptions() {
   const termId = byId("termSelect").value;
 
-  scheduleOptions = termId
+  const savedTerm = academicTerms.some(term => String(term.id) === termId);
+
+  scheduleOptions = savedTerm
     ? await apiRequest(
       `${GENERATED_URL}?termId=${encodeURIComponent(termId)}`
     )
     : [];
 
-  renderOptions();
+   renderOptions();
+  renderTermSummary();
 }
 
-// display saved schedule options
+//Academic term summary and semester view controls
+
+function selectedTerm() {
+  return academicTerms.find(t => String(t.id) === document.getElementById("termSelect").value);
+}
+
+function renderTermSummary() {
+  const target = document.getElementById("termSummary");
+  const term = selectedTerm();
+  target.textContent = term
+    ? `${term.name} · ${term.startDate} through ${term.endDate} · ${scheduleOptions.length} saved schedule(s)`
+    : "Choose a semester and save the name of your plan.";
+}
+
+function viewSemester(term = selectedTerm()) {
+  if (!term) {
+    showStatus("Select a semester first.", true);
+    return;
+  }
+  shownWeek = startOfWeek(parseDate(term.startDate));
+  selectFilter("all");
+  document.querySelector(".weekly-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+  showStatus(`Showing the beginning of ${term.name}. Use the week arrows to navigate.`);
+}
+
+document.getElementById("viewTermButton").addEventListener("click", () => viewSemester());
+
+//Display saved schedule options
 
 function renderOptions() {
   const list = byId("optionList");
@@ -1161,27 +1687,30 @@ function renderOptions() {
     const row = makeElement("div", "record-row");
     const content = makeElement("div", "record-content");
 
+const term = academicTerms.find(t => Number(t.id) === Number(option.termId));
+    const start = term?.startDate;
+    const end = term?.endDate;
+    const eventCount = start && end
+      ? events.filter(e => e.eventDate >= start && e.eventDate <= end).length
+      : 0;
+    const commitmentCount = start && end
+      ? commitments.filter(c => c.startDate <= end && c.endDate >= start).length
+      : 0;
+    const createdText = option.createdAt
+      ? formatDate(new Date(option.createdAt), { dateStyle: "medium" })
+      : "Saved";
     content.append(
-      makeElement(
-        "p",
-        "record-title",
-        option.scheduleName
-      ),
-      makeElement(
-        "p",
-        "record-meta",
-        `Score: ${option.score ?? "Not scored"} · ${
-          option.createdAt
-            ? formatDate(
-                new Date(option.createdAt),
-                { dateStyle: "medium" }
-              )
-            : "Saved"
-        }`
-      )
+      makeElement("p", "record-title", option.scheduleName),
+      makeElement("p", "record-meta", `${term?.name || "Semester"} · ${createdText}`),
+      makeElement("p", "record-meta", `${eventCount} one-time event(s), ${commitmentCount} weekly commitment(s) in this semester`)
     );
 
     const actions = makeElement("div", "record-actions");
+
+    const view = makeElement("button", "", "View semester");
+    view.type = "button";
+    view.addEventListener("click", () => viewSemester(term));
+    actions.append(view);
 
     if (option.isSelected) {
       actions.append(
@@ -1220,13 +1749,13 @@ function renderOptions() {
   }
 }
 
-// Select or delete schedule option
+// Select or delete schedule
 
 async function updateOption(id, action) {
   if (
     action === "delete" &&
     !window.confirm(
-      "Delete this saved schedule option?"
+      "Delete this schedule?"
     )
   ) {
     return;
@@ -1248,8 +1777,8 @@ async function updateOption(id, action) {
 
     showStatus(
       action === "select"
-        ? "Schedule option selected."
-        : "Schedule option deleted."
+        ? "Schedule selected."
+        : "Schedule deleted."
     );
   } catch (ex) {
     showStatus(ex.message, true);
@@ -1258,23 +1787,26 @@ async function updateOption(id, action) {
 
 // Academic term selection
 
-byId("termSelect").addEventListener("change", () => {
-  loadOptions().catch(ex => {
-    showStatus(ex.message, true);
-  });
+byId("termSelect").addEventListener("change", async () => {
+  try {
+    await chooseTerm();
+    await loadOptions();
+  } catch (error) {
+    showStatus(error.message, true);
+  }
 });
 
-// Save schedule option
+// Save schedule options
 
 byId("optionForm").addEventListener("submit", async e => {
   e.preventDefault();
 
-  const termId = Number(byId("termSelect").value);
+  
   const scheduleName = byId("optionName").value.trim();
 
-  if (!termId) {
+  if (!byId("termSelect").value) {
     return showStatus(
-      "Create or select an academic term first.",
+      "Create or select an academic term.",
       true
     );
   }
@@ -1285,6 +1817,9 @@ byId("optionForm").addEventListener("submit", async e => {
   save.disabled = true;
 
   try {
+
+    await chooseTerm();
+    const termId = Number(byId("termSelect").value);
     await apiRequest(GENERATED_URL, {
       method: "POST",
       body: JSON.stringify({
@@ -1297,7 +1832,8 @@ byId("optionForm").addEventListener("submit", async e => {
 
     await loadOptions();
 
-    showStatus("Schedule option saved.");
+    showStatus("Schedule saved. Select it below, or use view semester to open the calendar. Events are added separately.");
+    document.getElementById("optionList").scrollIntoView({ behavior: "smooth", block: "nearest" });
   } catch (ex) {
     showStatus(ex.message, true);
   } finally {
@@ -1310,6 +1846,13 @@ byId("optionForm").addEventListener("submit", async e => {
 byId("addTermButton").addEventListener("click", () => {
   byId("termForm").reset();
   byId("termError").textContent = "";
+  const termName = byId("termSelect").value.replace("suggest:", "");
+  const suggestion = upcomingSemesters().find(item => item.name === termName);
+  if (suggestion) {
+    byId("termName").value = suggestion.name;
+    byId("termStartDate").value = suggestion.startDate;
+    byId("termEndDate").value = suggestion.endDate;
+  }
   byId("termDialog").showModal();
 });
 
@@ -1330,6 +1873,12 @@ byId("termForm").addEventListener("submit", async e => {
     return;
   }
 
+  if (academicTerms.some(item => item.name === data.name)) {
+  byId("termError").textContent =
+    "This semester is already in your list.";
+  return;
+}
+  
   const save = byId("saveTermButton");
   save.disabled = true;
 
@@ -1365,5 +1914,6 @@ document.querySelectorAll("[data-close]").forEach(button => {
   });
 });
 
-
+render();
+initialize();
   

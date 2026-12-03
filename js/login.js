@@ -33,6 +33,14 @@ document.getElementById("showLoginFromVerify")
       event.preventDefault();
       showView("login");
     });
+// Forgot password link
+document.getElementById("forgotPasswordLink").addEventListener("click", (event) => {
+  const email = document.getElementById("loginEmail").value.trim();
+  if (email) {
+    event.preventDefault();
+    window.location.href = "forgot-password.html?email=" + encodeURIComponent(email);
+  }
+});
 
 // Shows and hides password
 document.querySelectorAll(".toggle-password").forEach((btn) => {
@@ -77,11 +85,18 @@ loginForm.addEventListener("submit", async (event) => {
     });
 
     if (!response.ok) {
-      throw new Error(
-          response.status === 401
-              ? "Login failed. Check your credentials and verify your email."
-              : `Login failed (${response.status}). Please try again.`
-      );
+      const problem = await response.json().catch(() => null);
+
+      if (problem?.code === "EMAIL_NOT_VERIFIED") {
+        document.getElementById("verifyEmail").value =
+            document.getElementById("loginEmail").value.trim();
+        document.getElementById("verifyError").textContent =
+            "Your email isn't verified yet. Enter the code that was sent to your email, or resend it.";
+        showView("verify");
+        return;
+      }
+
+      throw new Error(problem?.detail || `Login failed (${response.status}). Please try again.`);
     }
 
     const tokens = await response.json();
@@ -197,13 +212,15 @@ registerForm.addEventListener("submit", async (event) => {
       body: JSON.stringify({
         email,
         password: signupPassword.value,
-        fullName
+        fullName,
+        acceptedTerms: true
       })
     });
 
     if (!response.ok) {
+      const problem = await response.json().catch(() => null);
       throw new Error(
-          `Signup failed (${response.status}). Check your details.`
+          problem?.detail || `Signup failed (${response.status}). Check your details.`
       );
     }
 
@@ -404,18 +421,25 @@ async function ensureStudentProfile(idToken, email) {
     body: JSON.stringify({
       universityId: pending.universityId,
       fullName: pending.fullName,
-      euid: pending.euid
+      euid: pending.euid,
+      acceptedTerms: true
     })
   });
 
-  if (!response.ok) {
-    const problem = await response.json().catch(() => null);
+    if (!response.ok) {
+      const problem = await response.json().catch(() => null);
 
-    throw new Error(
-        problem?.detail ||
-        `Could not create your profile (${response.status}).`
-    );
-  }
+    if (!response.ok) {
+      const problem = await response.json().catch(() => null);
+
+      throw new Error(
+          problem?.detail ||
+          `Could not create your profile (${response.status}).`
+      );
+    }
+
+      throw new Error(problem?.detail || `Login failed (${response.status}). Please try again.`);
+    }
 
   sessionStorage.removeItem("pendingProfile");
 }
@@ -430,3 +454,29 @@ if (new URLSearchParams(window.location.search).get("passwordReset") === "succes
   window.history.replaceState({}, "", "login.html");
 }
 
+showView(window.location.hash === "#signup" ? "signup" : "login");
+
+document.getElementById("resendCode").addEventListener("click", async (event) => {
+  event.preventDefault();
+  const email = document.getElementById("verifyEmail").value.trim();
+  const message = document.getElementById("verifyError");
+
+  if (!email) {
+    message.textContent = "Enter your email first.";
+    return;
+  }
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/auth/resend-code`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email })
+    });
+    const text = await response.text();
+    let detail = text;
+    try { detail = JSON.parse(text).detail || text; } catch {}
+    message.textContent = response.ok ? text : detail;
+  } catch {
+    message.textContent = "Cannot reach the backend. Check that it is running.";
+  }
+});
