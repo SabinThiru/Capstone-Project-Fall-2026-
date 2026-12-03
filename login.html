@@ -8,7 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700&display=swap" rel="stylesheet" />
-
+  <script src="js/settings.js"></script>
+  <link rel="stylesheet" href="css/settings.css" />
   <link rel="stylesheet" href="css/login.css" />
 </head>
 <body>
@@ -60,7 +61,7 @@
           <div class="field">
             <div class="label-row">
               <label for="loginPassword">Password</label>
-              <a class="link-strong" href="#">Forgot password?</a>
+              <a class="link-strong" href="forgot-password.html" id="forgotPasswordLink">Forgot password?</a>
             </div>
             <div class="input-wrap">
               <svg class="input-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -92,10 +93,6 @@
         <p class="card-subtitle">Sign up with your university email.</p>
 
         <form id="registerForm">
-          <label class="terms-check">
-            <input type="checkbox" id="agreeTerms" name="agreeTerms" required />
-            <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span>
-          </label>
           <div class="field-row">
             <div class="field">
               <label for="firstName">First name</label>
@@ -177,6 +174,28 @@
             <p class="error-text" id="passwordMatchError" role="alert"></p>
           </div>
 
+<!-- Terms and Conditions agreement -->
+<label class="terms-check">
+  <input
+    type="checkbox"
+    id="agreeTerms"
+    name="agreeTerms"
+    required
+  />
+  <span>
+    I have read and agree to the
+    <a
+      href="terms.html"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      Terms and Conditions
+    </a>.
+  </span>
+</label>
+
+<p class="error-text" id="termsError" role="alert"></p>
+
           <button type="submit" class="btn-primary">
             <span class="btn-label">Create account</span>
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -221,6 +240,11 @@
             <span class="btn-label">Verify email</span>
           </button>
         </form>
+
+        <p class="signup-row">
+          Didn't get a code?
+          <a class="link-accent" href="#" id="resendCode">Resend code</a>
+        </p>
 
         <p class="signup-row">
           <a class="link-accent" href="#" id="showLoginFromVerify">

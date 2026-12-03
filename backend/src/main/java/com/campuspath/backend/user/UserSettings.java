@@ -29,6 +29,9 @@ public class UserSettings {
     @Column(name = "default_reminder_minutes", nullable = false)
     private int defaultReminderMinutes = 15;
 
+    @Column(name = "color_palette", nullable = false, length = 20)
+    private String colorPalette = "green";
+
     protected UserSettings() { }
 
     public UserSettings(User user, String timezone) {
@@ -47,4 +50,6 @@ public class UserSettings {
     public void setNotificationsEnabled(boolean v) { this.notificationsEnabled = v; }
     public void setEmailRemindersEnabled(boolean v) { this.emailRemindersEnabled = v; }
     public void setDefaultReminderMinutes(int v) { this.defaultReminderMinutes = v; }
+    public String getColorPalette() { return colorPalette; }
+    public void setColorPalette(String v) { this.colorPalette = v; }
 }

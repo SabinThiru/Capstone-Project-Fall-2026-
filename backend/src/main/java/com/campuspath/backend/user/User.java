@@ -4,6 +4,8 @@ import com.campuspath.backend.university.University;
 
 import jakarta.persistence.*;
 
+import java.time.Instant;
+
 @Entity
 @Table(name = "users", schema = "public")
 public class User {
@@ -29,6 +31,18 @@ public class User {
     @Column(name = "euid", nullable = false, length = 50)
     private String euid;
 
+    @Column(name = "email_verified", nullable = false)
+    private boolean emailVerified;
+
+    @Column(name = "email_verified_at")
+    private Instant emailVerifiedAt;
+
+    @Column(name = "terms_accepted_at")
+    private Instant termsAcceptedAt;
+
+    @Column(name = "terms_version", length = 20)
+    private String termsVersion;
+
     protected User() { }   // JPA needs an empty constructor
 
     public User(String cognitoSub, University university, String email, String fullName, String euid) {
@@ -40,6 +54,24 @@ public class User {
     }
 
     public Integer getId() { return id; }
+    public boolean isEmailVerified() { return emailVerified; }
+    public Instant getEmailVerifiedAt() { return emailVerifiedAt; }
+    public Instant getTermsAcceptedAt() { return termsAcceptedAt; }
+    public String getTermsVersion() { return termsVersion; }
+
+    public void setFullName(String fullName) { this.fullName = fullName; }
+
+    public void markEmailVerified() {
+        if (!emailVerified) {
+            emailVerified = true;
+            emailVerifiedAt = Instant.now();
+        }
+    }
+    
+    public void acceptTerms(String version) {
+        this.termsAcceptedAt = Instant.now();
+        this.termsVersion = version;
+    }
     public University getUniversity() { return university; }
     public String getCognitoSub() { return cognitoSub; }
     public String getEmail() { return email; }
