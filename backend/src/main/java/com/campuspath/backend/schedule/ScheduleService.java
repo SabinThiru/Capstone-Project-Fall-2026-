@@ -72,6 +72,7 @@ public class ScheduleService {
 
     private void applyEvent(ScheduleEvent event, EventRequest req) {
         requireEndAfterStart(req.startTime(), req.endTime());
+        checkEventConflict(event, req);
         event.update(req.title().trim(), req.eventType(), req.eventDate(), req.startTime(), req.endTime(),
                 blankToNull(req.location()), blankToNull(req.notes()));
     }
@@ -109,6 +110,7 @@ public class ScheduleService {
     private void applyCommitment(WeeklyCommitment c, CommitmentRequest req) {
         requireEndAfterStart(req.startTime(), req.endTime());
         requireDateOrder(req.startDate(), req.endDate());
+        checkCommitmentConflict(c, req);
         String color = (req.color() == null || req.color().isBlank())
                 ? DEFAULT_COLORS.get(req.commitmentType())
                 : req.color().toLowerCase();
@@ -236,5 +238,36 @@ public class ScheduleService {
 
     private static String blankToNull(String value) {
         return (value == null || value.isBlank()) ? null : value.trim();
+    }
+
+    private void checkEventConflict(ScheduleEvent event, EventRequest req) {
+        Integer userId = event.getUserId();
+        ScheduleConflicts.EventSlot candidate = new ScheduleConflicts.EventSlot(
+                event.getId(), req.title(), req.eventDate(), req.startTime(), req.endTime());
+        ScheduleConflicts.forEvent(candidate, eventSlots(userId), commitmentSlots(userId))
+                .ifPresent(conflict -> { throw ApiException.conflict(conflict.message()); });
+    }
+
+    private void checkCommitmentConflict(WeeklyCommitment commitment, CommitmentRequest req) {
+        Integer userId = commitment.getUserId();
+        ScheduleConflicts.CommitmentSlot candidate = new ScheduleConflicts.CommitmentSlot(
+                commitment.getId(), req.title(), req.dayOfWeek(), req.startDate(), req.endDate(),
+                req.startTime(), req.endTime());
+        ScheduleConflicts.forCommitment(candidate, commitmentSlots(userId), eventSlots(userId))
+                .ifPresent(conflict -> { throw ApiException.conflict(conflict.message()); });
+    }
+
+    private List<ScheduleConflicts.EventSlot> eventSlots(Integer userId) {
+        return events.findByUserIdOrderByEventDateAscStartTimeAsc(userId).stream()
+                .map(e -> new ScheduleConflicts.EventSlot(e.getId(), e.getTitle(), e.getEventDate(),
+                        e.getStartTime(), e.getEndTime()))
+                .toList();
+    }
+
+    private List<ScheduleConflicts.CommitmentSlot> commitmentSlots(Integer userId) {
+        return commitments.findByUserIdOrderByDayOfWeekAscStartTimeAsc(userId).stream()
+                .map(c -> new ScheduleConflicts.CommitmentSlot(c.getId(), c.getTitle(), c.getDayOfWeek(),
+                        c.getStartDate(), c.getEndDate(), c.getStartTime(), c.getEndTime()))
+                .toList();
     }
 }

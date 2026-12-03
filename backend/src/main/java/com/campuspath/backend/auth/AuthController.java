@@ -18,6 +18,9 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import com.campuspath.backend.common.ApiException;
 
+import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.NotNull;
+
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -32,7 +35,10 @@ public class AuthController {
         public record RegisterRequest(
                         @NotBlank @Email String email,
                         @NotBlank @Size(min = 8) String password,
-                        @NotBlank String fullName) {
+                        @NotBlank String fullName,
+                        @NotNull(message = "You must agree to the Terms and Conditions")
+                        @AssertTrue(message = "You must agree to the Terms and Conditions")
+                        Boolean acceptedTerms) {
         }
 
         // 2. Email confirmation request
@@ -63,6 +69,10 @@ public class AuthController {
                         @NotBlank @Email String email,
                         @NotBlank String confirmationCode,
                         @NotBlank @Size(min = 8) String newPassword) {
+        }
+
+        public record ResendCodeRequest(
+                        @NotBlank @Email String email) {
         }
 
         // Registration response
@@ -171,4 +181,15 @@ public class AuthController {
                                 "Password reset successfully. You can now log in.");
 
         }
+
+        @PostMapping("/resend-code")
+        public ResponseEntity<String> resendCode(
+                        @Valid @RequestBody ResendCodeRequest request) {
+
+                cognitoAuthService.resendConfirmationCode(request.email().trim());
+
+                return ResponseEntity.ok(
+                                "If that account still needs verifying, a new code has been sent.");
+        }
+
 }

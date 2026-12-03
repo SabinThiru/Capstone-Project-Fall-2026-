@@ -30,6 +30,10 @@ import software.amazon.awssdk.services.cognitoidentityprovider.model.NotAuthoriz
 import software.amazon.awssdk.services.cognitoidentityprovider.model.ForgotPasswordRequest;
 import software.amazon.awssdk.services.cognitoidentityprovider.model.ConfirmForgotPasswordRequest;
 
+import software.amazon.awssdk.services.cognitoidentityprovider.model.ResendConfirmationCodeRequest;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.InvalidParameterException;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.UserNotFoundException;
+
 @Service
 public class CognitoAuthService {
 
@@ -164,7 +168,11 @@ public class CognitoAuthService {
                 .username(email)
                 .build();
 
-        cognitoClient.forgotPassword(request);
+        try {
+            cognitoClient.forgotPassword(request);
+        } catch (UserNotFoundException e) {
+
+        }
     }
 
     // Reset the password using the verification code
@@ -182,6 +190,24 @@ public class CognitoAuthService {
                 .build();
 
         cognitoClient.confirmForgotPassword(request);
+    }
+
+    public void resendConfirmationCode(String email) {
+        try {
+            cognitoClient.resendConfirmationCode(ResendConfirmationCodeRequest.builder()
+                    .clientId(clientId)
+                    .secretHash(calculateSecretHash(email))
+                    .username(email)
+                    .build());
+        } catch (UserNotFoundException e) {
+            // Same reply as success, so this can't be used to check which emails have accounts
+        } catch (InvalidParameterException e) {
+            String message = e.awsErrorDetails() != null ? e.awsErrorDetails().errorMessage() : e.getMessage();
+            if (message != null && message.toLowerCase().contains("already confirmed")) {
+                throw ApiException.badRequest("This email is already verified. You can log in.");
+            }
+            throw e;
+        }
     }
 
 }

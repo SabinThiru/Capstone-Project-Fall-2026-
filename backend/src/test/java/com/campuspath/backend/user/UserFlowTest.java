@@ -31,7 +31,7 @@ class UserFlowTest {
     }
 
     private static final String VALID_BODY = """
-            {"universityId": 1, "fullName": "Test Student", "euid": "ts1234"}
+            {"universityId": 1, "fullName": "Test Student", "euid": "ts1234", "acceptedTerms": true}
             """;
 
     @Test
@@ -137,5 +137,86 @@ class UserFlowTest {
                                  "emailRemindersEnabled":true,"defaultReminderMinutes":15}
                                 """))
                 .andExpect(status().isBadRequest());
+ 
     }
+
+    private static RequestPostProcessor verifiedLogin(String sub, String email) {
+        return jwt().jwt(j -> j.subject(sub).claim("email", email).claim("email_verified", true));
+    }
+
+    @Test
+    void registeringWithoutAcceptingTermsIs400() throws Exception {
+        mvc.perform(post("/api/users/me").with(loggedInAs("sub-1", "test@my.unt.edu"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"universityId": 1, "fullName": "Test Student", "euid": "ts1234", "acceptedTerms": false}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.acceptedTerms").exists());
+    }
+
+    @Test
+    void registeringSavesTermsAndEmailVerification() throws Exception {
+        mvc.perform(post("/api/users/me").with(verifiedLogin("sub-1", "test@my.unt.edu"))
+                        .contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.emailVerified").value(true))
+                .andExpect(jsonPath("$.termsAcceptedAt").exists())
+                .andExpect(jsonPath("$.termsVersion").value("1.1"));
+    }
+
+    @Test
+    void emailVerificationIsPickedUpOnNextProfileLoad() throws Exception {
+        mvc.perform(post("/api/users/me").with(loggedInAs("sub-1", "test@my.unt.edu"))
+                        .contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
+                .andExpect(jsonPath("$.emailVerified").value(false));
+
+        mvc.perform(get("/api/users/me").with(verifiedLogin("sub-1", "test@my.unt.edu")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.emailVerified").value(true));
+    }
+
+    @Test
+    void updateName() throws Exception {
+        mvc.perform(post("/api/users/me").with(loggedInAs("sub-1", "test@my.unt.edu"))
+                .contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
+                .andExpect(status().isCreated());
+
+        mvc.perform(put("/api/users/me").with(loggedInAs("sub-1", "test@my.unt.edu"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"fullName": "  New Name  "}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fullName").value("New Name"));
+    }
+
+    @Test
+    void colorPaletteIsSavedAndBadOnesAreRejected() throws Exception {
+        mvc.perform(post("/api/users/me").with(loggedInAs("sub-1", "test@my.unt.edu"))
+                .contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
+                .andExpect(status().isCreated());
+
+        mvc.perform(get("/api/users/me/settings").with(loggedInAs("sub-1", "test@my.unt.edu")))
+                .andExpect(jsonPath("$.colorPalette").value("green"));
+
+        mvc.perform(put("/api/users/me/settings").with(loggedInAs("sub-1", "test@my.unt.edu"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"timezone": "America/Chicago", "theme": "dark", "notificationsEnabled": true,
+                                 "emailRemindersEnabled": false, "defaultReminderMinutes": 30, "colorPalette": "purple"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.colorPalette").value("purple"));
+
+        mvc.perform(put("/api/users/me/settings").with(loggedInAs("sub-1", "test@my.unt.edu"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"timezone": "America/Chicago", "theme": "dark", "notificationsEnabled": true,
+                                 "emailRemindersEnabled": false, "defaultReminderMinutes": 30, "colorPalette": "rainbow"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.colorPalette").exists());
+    }
+
 }
