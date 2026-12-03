@@ -36,9 +36,23 @@ const requirementsBtn = document.getElementById("requirementsBtn");
 function displayStudentInfo() {
   welcomeName.textContent = student.name;
   navUserName.textContent = student.name;
-  const initial = student.name.charAt(0).toUpperCase();
-  userAvatar.textContent = initial;
-  studentInitials.textContent = initial;
+  function displayStudentInfo() {
+    welcomeName.textContent = student.name;
+    navUserName.textContent = student.name;
+
+    studentMajor.textContent =
+        student.major || "Not applicable";
+
+    graduationDate.textContent =
+        student.graduationDate || "Not applicable";
+
+    studentGpa.textContent =
+        student.gpa || "--";
+
+    academicStanding.textContent =
+        student.academicStanding ||
+        "Academic standing is unavailable";
+  }
 
   studentMajor.textContent = student.major || "Not applicable";
   graduationDate.textContent = student.graduationDate || "Not applicable";
