@@ -21,6 +21,8 @@ import com.campuspath.backend.common.ApiException;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
 
+import jakarta.validation.constraints.Pattern;
+
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -33,7 +35,11 @@ public class AuthController {
 
         // 1. Registration request
         public record RegisterRequest(
-                        @NotBlank @Email String email,
+                        @NotBlank
+                        @Email
+                        @Pattern(regexp = "(?i)^[^\\s@]+@[^\\s@]+\\.edu$",
+                                message = "Please register using a university email ending in .edu")
+                        String email,
                         @NotBlank @Size(min = 8) String password,
                         @NotBlank String fullName,
                         @NotNull(message = "You must agree to the Terms and Conditions")
