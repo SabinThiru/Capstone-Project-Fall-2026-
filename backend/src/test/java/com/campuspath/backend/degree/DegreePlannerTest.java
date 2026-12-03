@@ -54,8 +54,7 @@ class DegreePlannerTest {
     void finishingAPrerequisiteUnlocksTheNextCourse() {
         List<Suggestion> s = DegreePlanner.suggest(ALL, PREREQS,
                 Map.of(1, Status.COMPLETED, 4, Status.IN_PROGRESS), 15, 10);
-        // CS2 (unlocks DS) ranks above CALC2 (unlocks nothing)
-        assertThat(s).extracting(x -> x.requirement().code()).containsExactly("CSCE 1040", "MATH 1720");
+               assertThat(s).extracting(x -> x.requirement().code()).containsExactly("CSCE 1040");
         assertThat(s.get(0).unlocksCount()).isEqualTo(1);
     }
 

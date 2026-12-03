@@ -120,7 +120,7 @@ class AuthFlowTest {
         mvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"email": "test@my.unt.edu", "password": "Password!1", "fullName": "Test Student"}
+                                {"email": "test@my.unt.edu", "password": "Password!1", "fullName": "Test Student", "acceptedTerms": true}
                                 """))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.detail").value("An account with this email already exists."));
