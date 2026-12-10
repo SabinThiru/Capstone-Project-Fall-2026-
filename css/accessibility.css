@@ -36,3 +36,15 @@
 }
 
 .cp-tts-stop:hover { background: var(--surface-input, #052c19); }
+.cp-tts-btn:focus-visible {
+  outline: 2px solid var(--primary-500, #66b366);
+  outline-offset: 2px;
+}
+.cp-tts-status {
+  font-size: calc(11px * var(--cp-text-scale, 1));
+  color: var(--neutral-300, #b3b3b3);
+}
+.cp-tts-status:empty { display: none; }
+:root[data-theme="light"] .cp-tts {
+  box-shadow: 0 6px 20px rgba(20, 38, 27, 0.18);
+}
