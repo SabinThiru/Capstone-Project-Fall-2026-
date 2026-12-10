@@ -73,3 +73,8 @@
     if (buffer.trim()) chunks.push(buffer.trim());
     return chunks;
   }
+  function setPlayState(label, pressed) {
+    if (!playBtn) return;
+    playBtn.textContent = label;
+    playBtn.setAttribute("aria-pressed", pressed ? "true" : "false");
+  }
