@@ -48,3 +48,10 @@
 :root[data-theme="light"] .cp-tts {
   box-shadow: 0 6px 20px rgba(20, 38, 27, 0.18);
 }
+@media (max-width: 600px) {
+  .cp-tts { right: 12px; bottom: 12px; left: 12px; max-width: none; }
+}
+
+@media print {
+  .cp-tts { display: none; }
+}
