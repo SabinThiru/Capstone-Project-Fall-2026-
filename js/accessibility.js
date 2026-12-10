@@ -93,3 +93,12 @@
     setPlayState("Read aloud", false);
     if (announce) say("Stopped reading.");
   }
+
+  function speakNext(id) {
+    if (id !== runId) return;
+    if (!queue.length) {
+      speaking = false;
+      setPlayState("Read aloud", false);
+      say("Finished reading.");
+      return;
+    }
