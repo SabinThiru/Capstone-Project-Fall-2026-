@@ -105,3 +105,7 @@
     var utterance = new SpeechSynthesisUtterance(queue.shift());
     utterance.lang = root.lang || "en-US";
     utterance.rate = current.ttsRate;
+    utterance.onend = function () { speakNext(id); };
+    utterance.onerror = function (event) {
+      if (event.error === "canceled" || event.error === "interrupted") return;
+      stopSpeaking(false);
