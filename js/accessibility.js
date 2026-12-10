@@ -113,3 +113,15 @@
     };
     window.speechSynthesis.speak(utterance);
   }
+
+  function speak(text) {
+    var chunks = chunkText(text);
+    if (!chunks.length) return false;
+    stopSpeaking(false);
+    queue = chunks;
+    speaking = true;
+    paused = false;
+    setPlayState("Pause", true);
+    speakNext(runId);
+    return true;
+  }
