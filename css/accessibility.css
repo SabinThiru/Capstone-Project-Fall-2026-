@@ -29,3 +29,10 @@
   cursor: pointer;
 }
 .cp-tts-btn:hover { background: var(--brand-fill-hover, #2b8050); }
+.cp-tts-stop {
+  color: var(--neutral-000, #ffffff);
+  background: transparent;
+  border-color: var(--border-input, #0b3d23);
+}
+
+.cp-tts-stop:hover { background: var(--surface-input, #052c19); }
