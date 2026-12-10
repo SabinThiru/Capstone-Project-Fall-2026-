@@ -45,3 +45,16 @@
   function readSaved() {
     return clean(read());
   }
+
+  var current = readSaved();
+
+  // Read aloud feature
+  var speechSupported =
+    "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+  var widget = null;
+  var playBtn = null;
+  var statusEl = null;
+  var speaking = false;
+  var paused = false;
+  var queue = [];
+  var runId = 0;
