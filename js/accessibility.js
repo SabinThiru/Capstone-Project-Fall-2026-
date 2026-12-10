@@ -102,3 +102,6 @@
       say("Finished reading.");
       return;
     }
+    var utterance = new SpeechSynthesisUtterance(queue.shift());
+    utterance.lang = root.lang || "en-US";
+    utterance.rate = current.ttsRate;
