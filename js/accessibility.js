@@ -73,7 +73,7 @@
     if (buffer.trim()) chunks.push(buffer.trim());
     return chunks;
   }
-  
+
   function setPlayState(label, pressed) {
     if (!playBtn) return;
     playBtn.textContent = label;
@@ -82,3 +82,7 @@
   function say(message) {
     if (statusEl) statusEl.textContent = message;
   }
+
+  function stopSpeaking(announce) {
+    if (!speechSupported) return;
+    runId += 1;
