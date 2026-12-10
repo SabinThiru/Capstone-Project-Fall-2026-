@@ -42,3 +42,6 @@
       ttsRate: pick(RATES, Number(v.ttsRate), DEFAULTS.ttsRate)
     };
   }
+  function readSaved() {
+    return clean(read());
+  }
