@@ -20,3 +20,11 @@
       return {};
     }
   }
+    function write(values) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(values));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
