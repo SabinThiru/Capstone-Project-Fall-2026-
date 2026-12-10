@@ -58,3 +58,18 @@
   var paused = false;
   var queue = [];
   var runId = 0;
+
+  function chunkText(text) {
+    var sentences = String(text).replace(/\s+/g, " ").match(/[^.!?]+[.!?]*\s*/g) || [];
+    var chunks = [];
+    var buffer = "";
+    sentences.forEach(function (sentence) {
+      if ((buffer + sentence).length > 220 && buffer) {
+        chunks.push(buffer.trim());
+        buffer = "";
+      }
+      buffer += sentence;
+    });
+    if (buffer.trim()) chunks.push(buffer.trim());
+    return chunks;
+  }
