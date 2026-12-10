@@ -86,3 +86,10 @@
   function stopSpeaking(announce) {
     if (!speechSupported) return;
     runId += 1;
+    queue = [];
+    speaking = false;
+    paused = false;
+    window.speechSynthesis.cancel();
+    setPlayState("Read aloud", false);
+    if (announce) say("Stopped reading.");
+  }
