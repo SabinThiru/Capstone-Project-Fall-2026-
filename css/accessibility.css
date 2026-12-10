@@ -14,3 +14,18 @@
   border-radius: 10px;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
+.cp-tts[hidden] { display: none; }
+
+.cp-tts-btn {
+  height: 36px;
+  padding: 0 14px;
+  font-family: var(--font-body, "Inter", "Segoe UI", system-ui, sans-serif);
+  font-size: calc(13px * var(--cp-text-scale, 1));
+  font-weight: 500;
+  color: var(--on-brand, #ffffff);
+  background: var(--brand-fill, #236b40);
+  border: 1px solid var(--brand-fill, #236b40);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.cp-tts-btn:hover { background: var(--brand-fill-hover, #2b8050); }
