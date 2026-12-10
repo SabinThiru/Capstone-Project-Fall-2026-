@@ -9,3 +9,14 @@
     ttsEnabled: false,
     ttsRate: 1
   };
+
+  var TEXT_SCALES = [85, 100, 115, 130, 150];
+  var RATES = [0.75, 1, 1.25, 1.5];
+
+  function read() {
+    try {
+      return JSON.parse(localStorage.getItem(KEY)) || {};
+    } catch (e) {
+      return {};
+    }
+  }
