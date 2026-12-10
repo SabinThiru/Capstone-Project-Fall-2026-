@@ -109,3 +109,7 @@
     utterance.onerror = function (event) {
       if (event.error === "canceled" || event.error === "interrupted") return;
       stopSpeaking(false);
+      say("Sorry, the page could not be read aloud.");
+    };
+    window.speechSynthesis.speak(utterance);
+  }
