@@ -195,3 +195,8 @@
   function preview(values) {
     apply(values);
   }
+  function save(values) {
+    var next = clean(values);
+    apply(next);
+    return write(next);
+  }
