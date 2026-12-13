@@ -202,3 +202,7 @@
   }
   apply(current);
   document.addEventListener("DOMContentLoaded", syncWidget);
+
+  window.addEventListener("storage", function (event) {
+    if (event.key === KEY || event.key === null) apply(readSaved());
+  });
