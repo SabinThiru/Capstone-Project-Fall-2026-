@@ -200,3 +200,4 @@
     apply(next);
     return write(next);
   }
+  apply(current);
