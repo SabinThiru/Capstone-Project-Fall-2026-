@@ -125,10 +125,15 @@
     speakNext(runId);
     return true;
   }
-
   function pageText() {
     var selected = window.getSelection ? String(window.getSelection()).trim() : "";
     if (selected) return selected;
     var area = document.querySelector("main") || document.body;
     return area.innerText || "";
   }
+
+  function onPlayClick() {
+    if (!speaking) {
+      say(speak(pageText()) ? "Reading." : "There is nothing to read on this page.");
+      return;
+    }
