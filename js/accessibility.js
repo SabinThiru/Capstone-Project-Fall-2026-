@@ -167,3 +167,7 @@
     stopBtn.className = "cp-tts-btn cp-tts-stop";
     stopBtn.textContent = "Stop";
     stopBtn.addEventListener("click", function () { stopSpeaking(true); });
+    statusEl = document.createElement("span");
+    statusEl.className = "cp-tts-status";
+    statusEl.setAttribute("role", "status");
+    statusEl.setAttribute("aria-live", "polite");
