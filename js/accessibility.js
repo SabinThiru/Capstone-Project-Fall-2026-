@@ -143,3 +143,9 @@
       setPlayState("Pause", true);
       say("Resumed reading.");
     } else {
+      window.speechSynthesis.pause();
+      paused = true;
+      setPlayState("Resume", true);
+      say("Paused.");
+    }
+  }
