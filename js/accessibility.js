@@ -125,3 +125,10 @@
     speakNext(runId);
     return true;
   }
+
+  function pageText() {
+    var selected = window.getSelection ? String(window.getSelection()).trim() : "";
+    if (selected) return selected;
+    var area = document.querySelector("main") || document.body;
+    return area.innerText || "";
+  }
