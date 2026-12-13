@@ -186,9 +186,12 @@
       if (widget) widget.hidden = true;
     }
   }
-  
+
   function apply(values) {
     current = clean(values);
     root.style.setProperty("--cp-text-scale", String(current.textScale / 100));
     syncWidget();
+  }
+  function preview(values) {
+    apply(values);
   }
