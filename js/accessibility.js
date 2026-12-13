@@ -171,3 +171,8 @@
     statusEl.className = "cp-tts-status";
     statusEl.setAttribute("role", "status");
     statusEl.setAttribute("aria-live", "polite");
+    widget.appendChild(playBtn);
+    widget.appendChild(stopBtn);
+    widget.appendChild(statusEl);
+    document.body.appendChild(widget);
+  }
