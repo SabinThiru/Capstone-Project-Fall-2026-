@@ -201,3 +201,4 @@
     return write(next);
   }
   apply(current);
+  document.addEventListener("DOMContentLoaded", syncWidget);
