@@ -162,3 +162,8 @@
     playBtn.setAttribute("aria-pressed", "false");
     playBtn.title = "Reads highlighted text, or the whole page if nothing is highlighted";
     playBtn.addEventListener("click", onPlayClick);
+    var stopBtn = document.createElement("button");
+    stopBtn.type = "button";
+    stopBtn.className = "cp-tts-btn cp-tts-stop";
+    stopBtn.textContent = "Stop";
+    stopBtn.addEventListener("click", function () { stopSpeaking(true); });
