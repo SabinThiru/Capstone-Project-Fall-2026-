@@ -155,3 +155,10 @@
     widget.className = "cp-tts";
     widget.setAttribute("role", "group");
     widget.setAttribute("aria-label", "Read aloud controls");
+    playBtn = document.createElement("button");
+    playBtn.type = "button";
+    playBtn.className = "cp-tts-btn";
+    playBtn.textContent = "Read aloud";
+    playBtn.setAttribute("aria-pressed", "false");
+    playBtn.title = "Reads highlighted text, or the whole page if nothing is highlighted";
+    playBtn.addEventListener("click", onPlayClick);
