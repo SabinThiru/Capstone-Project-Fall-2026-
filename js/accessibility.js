@@ -206,3 +206,9 @@
   window.addEventListener("storage", function (event) {
     if (event.key === KEY || event.key === null) apply(readSaved());
   });
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) apply(readSaved());
+  });
+  window.addEventListener("pagehide", function () {
+    if (speechSupported) window.speechSynthesis.cancel();
+  });
