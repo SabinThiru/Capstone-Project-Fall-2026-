@@ -151,3 +151,7 @@
   }
   function buildWidget() {
     if (widget || !document.body) return;
+    widget = document.createElement("div");
+    widget.className = "cp-tts";
+    widget.setAttribute("role", "group");
+    widget.setAttribute("aria-label", "Read aloud controls");
