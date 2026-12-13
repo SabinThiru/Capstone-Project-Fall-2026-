@@ -212,3 +212,12 @@
   window.addEventListener("pagehide", function () {
     if (speechSupported) window.speechSynthesis.cancel();
   });
+
+  window.CampusPathAccessibility = {
+    defaults: function () { return clean(DEFAULTS); },
+    saved: readSaved,
+    preview: preview,
+    save: save,
+    speechSupported: speechSupported
+  };
+})();
