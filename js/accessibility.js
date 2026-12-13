@@ -149,3 +149,5 @@
       say("Paused.");
     }
   }
+  function buildWidget() {
+    if (widget || !document.body) return;
