@@ -176,3 +176,13 @@
     widget.appendChild(statusEl);
     document.body.appendChild(widget);
   }
+
+  function syncWidget() {
+    if (speechSupported && current.ttsEnabled) {
+      buildWidget();
+      if (widget) widget.hidden = false;
+    } else {
+      stopSpeaking(false);
+      if (widget) widget.hidden = true;
+    }
+  }
