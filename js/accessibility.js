@@ -137,3 +137,9 @@
       say(speak(pageText()) ? "Reading." : "There is nothing to read on this page.");
       return;
     }
+    if (paused) {
+      window.speechSynthesis.resume();
+      paused = false;
+      setPlayState("Pause", true);
+      say("Resumed reading.");
+    } else {
