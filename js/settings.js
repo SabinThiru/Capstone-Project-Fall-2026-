@@ -550,10 +550,25 @@ function initSettingsPage() {
       ttsEnabledToggle.checked = values.ttsEnabled;
       ttsRateSelect.value = String(values.ttsRate);
     }
-
     function updateTtsControls() {
       ttsRateSelect.disabled = !(A11y.speechSupported && ttsEnabledToggle.checked);
     }
+
+    function previewAccessibility() {
+      A11y.preview(readAccessibilityForm());
+      updateTtsControls();
+      if (accessibilityStatus.classList.contains("success")) setStatus(accessibilityStatus, "", "");
+    }
+
+    if (!A11y.speechSupported) {
+      ttsUnsupported.hidden = false;
+      ttsEnabledToggle.disabled = true;
+    }
+
+    fillAccessibilityForm(A11y.saved());
+    updateTtsControls();
+
+    accessibilityForm.addEventListener("change", previewAccessibility);
 
   fillSelect(timezoneSelect, TIMEZONES);
   fillSelect(reminderSelect, REMINDER_OPTIONS);
