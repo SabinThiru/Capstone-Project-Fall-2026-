@@ -58,5 +58,5 @@
 .bell-button:hover, .bell-button:focus-visible { border-color:var(--primary-500, #66b366); outline-offset:2px; }
 .notification-panel { position:absolute; top:calc(100% + 12px); right:0; z-index:150; width:380px; max-width:calc(100vw - 32px); padding:18px 20px; background:var(--surface-brand, #032a17); color:var(--neutral-000, #fff); border:1px solid var(--border-card, #0d4a2a); border-radius:9px; box-shadow:0 12px 32px rgba(0,0,0,.24); }
 .notification-panel[hidden] { display:none !important; }
-.notification-panel .panel-title { margin:0 0 10px; font-size:14px; font-weight:700; }
-.notification-panel .empty-message { margin:0; color:var(--neutral-300, #b3b3b3); font-size:12px; line-height:1.5; }
+.notification-panel .panel-title { margin:0 0 10px; font-size: calc(14px * var(--cp-text-scale, 1)); font-weight:700; }
+.notification-panel .empty-message { margin:0; color:var(--neutral-300, #b3b3b3); font-size: calc(12px * var(--cp-text-scale, 1)); line-height:1.5; }

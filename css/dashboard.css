@@ -71,7 +71,7 @@ a { color: inherit; text-decoration: none; }
 
 .logo-text {
   font-family: var(--font-heading);
-  font-size: 20px;
+  font-size: calc(20px * var(--cp-text-scale, 1));
   font-weight: 700;
 }
 
@@ -82,7 +82,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 .nav-links a {
-font-size: 13px;
+font-size: calc(13px * var(--cp-text-scale, 1));
 color: var(--neutral-300);
 }
 
@@ -96,7 +96,7 @@ color: var(--neutral-300);
   display: flex;
   align-items: center;
   gap: 14px;
-  font-size: 12px;
+  font-size: calc(12px * var(--cp-text-scale, 1));
 }
 
 .user-menu a:hover {
@@ -156,7 +156,7 @@ color: var(--neutral-300);
   padding: 0 4px;
   display: grid;
   place-items: center;
-  font-size: 10px;
+  font-size: calc(10px * var(--cp-text-scale, 1));
   font-weight: 600;
   color: var(--neutral-000);
   background: var(--primary-700);
@@ -181,7 +181,7 @@ color: var(--neutral-300);
 .panel-title {
   margin: 0 0 4px;
   font-family: var(--font-heading);
-  font-size: 14px;
+  font-size: calc(14px * var(--cp-text-scale, 1));
   font-weight: 600;
 }
 
@@ -205,12 +205,12 @@ color: var(--neutral-300);
 .welcome h1 {
   margin: 0 0 6px;
 font-family: var(--font-heading);
-font-size: 30px;
+font-size: calc(30px * var(--cp-text-scale, 1));
 }
 
 .welcome p {
   margin: 0;
-  font-size: 13px;
+  font-size: calc(13px * var(--cp-text-scale, 1));
   color: var(--neutral-300);
 }
 
@@ -232,7 +232,7 @@ font-size: 30px;
 .card h2 {
   margin: 0 0 22px;
   font-family: var(--font-heading);
-  font-size: 18px;
+  font-size: calc(18px * var(--cp-text-scale, 1));
   text-transform: uppercase;
 }
 
@@ -246,12 +246,12 @@ font-size: 30px;
 
 .progress-heading strong {
   font-family: var(--font-heading);
-  font-size: 32px;
+  font-size: calc(32px * var(--cp-text-scale, 1));
 }
 
 .progress-heading span {
   padding-bottom: 5px;
-  font-size: 11px;
+  font-size: calc(11px * var(--cp-text-scale, 1));
   color: var(--neutral-300);
 }
 
@@ -271,13 +271,13 @@ font-size: 30px;
 
 .degree-info p {
   margin: 4px 0 22px;
-  font-size: 13px;
+  font-size: calc(13px * var(--cp-text-scale, 1));
 }
 
 .label {
   margin-bottom: 4px !important;
   color: var(--neutral-300);
-  font-size: 10px !important;
+  font-size: calc(10px * var(--cp-text-scale, 1)) !important;
   font-weight: 600;
   text-transform: uppercase;
 }
@@ -285,7 +285,7 @@ font-size: 30px;
   width: 100%;
   height: 40px;
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: calc(12px * var(--cp-text-scale, 1));
   font-weight: 600;
   color: var(--neutral-000);
   background: var(--brand-fill);
@@ -309,7 +309,7 @@ font-size: 30px;
 .schedule-key {
   display: flex;
   gap: 10px;
-  font-size: 9px;
+  font-size: calc(9px * var(--cp-text-scale, 1));
   color: var(--neutral-300);
   text-transform: uppercase;
 }
@@ -322,12 +322,12 @@ font-size: 30px;
 
 .schedule-item h3 {
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: calc(13px * var(--cp-text-scale, 1));
 }
 
 .schedule-item p {
   margin: 4px 0;
-  font-size: 11px;
+  font-size: calc(11px * var(--cp-text-scale, 1));
   color: var(--neutral-300);
 }
 
@@ -346,7 +346,7 @@ font-size: 30px;
 .card-link {
   display: inline-block;
   margin-top: 22px;
-  font-size: 11px;
+  font-size: calc(11px * var(--cp-text-scale, 1));
   font-weight: 600;
   color: var(--primary-500);
 }
@@ -364,12 +364,12 @@ font-size: 30px;
 
 .alert-item h3 {
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: calc(13px * var(--cp-text-scale, 1));
 }
 
 .alert-item p {
   margin: 4px 0;
-  font-size: 11px;
+  font-size: calc(11px * var(--cp-text-scale, 1));
   color: var(--neutral-300);
 }
 
@@ -384,7 +384,7 @@ font-size: 30px;
 
 .section-title {
   margin: 0 0 14px;
-  font-size: 11px;
+  font-size: calc(11px * var(--cp-text-scale, 1));
   color: var(--neutral-300);
   text-transform: uppercase;
 }
@@ -402,17 +402,17 @@ font-size: 30px;
 
 .assignment h3 {
   margin: 0 0 6px;
-  font-size: 13px;
+  font-size: calc(13px * var(--cp-text-scale, 1));
 }
 
 .assignment p {
   margin: 0;
-  font-size: 11px;
+  font-size: calc(11px * var(--cp-text-scale, 1));
   color: var(--neutral-300);
 }
 
 .assignment span {
-  font-size: 11px;
+  font-size: calc(11px * var(--cp-text-scale, 1));
   color: var(--neutral-300);
 }
 
@@ -428,12 +428,12 @@ font-size: 30px;
   display: block;
   margin-top: 4px;
   font-family: var(--font-heading);
-  font-size: 32px;
+  font-size: calc(32px * var(--cp-text-scale, 1));
 }
 
 .gpa-card p {
   margin: 6px 0 0;
-  font-size: 10px;
+  font-size: calc(10px * var(--cp-text-scale, 1));
   color: var(--primary-500);
   text-transform: uppercase;
 }
@@ -450,7 +450,7 @@ font-size: 30px;
 
 .empty-message {
   margin: 16px 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--cp-text-scale, 1));
   color: var(--neutral-300);
 }
 
@@ -504,7 +504,7 @@ font-size: 30px;
   }
 
   .welcome h1 {
-    font-size: 25px;
+    font-size: calc(25px * var(--cp-text-scale, 1));
   }
 
   .schedule-key {

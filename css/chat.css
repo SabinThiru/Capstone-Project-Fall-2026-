@@ -33,7 +33,7 @@
 .sidebar-head h1 {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 20px;
+  font-size: calc(20px * var(--cp-text-scale, 1));
 }
 
 .head-actions {
@@ -65,7 +65,7 @@
   height: 32px;
   padding: 0 12px;
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: calc(12px * var(--cp-text-scale, 1));
   font-weight: 600;
   color: #ffffff;
   background: var(--brand-fill);
@@ -96,7 +96,7 @@
 .composer textarea {
   width: 100%;
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: calc(13px * var(--cp-text-scale, 1));
   color: var(--neutral-000);
   background: var(--surface-input);
   border: 1px solid var(--border-input);
@@ -121,7 +121,7 @@
 .filter-row label {
   display: block;
   margin-bottom: 6px;
-  font-size: 11px;
+  font-size: calc(11px * var(--cp-text-scale, 1));
   font-weight: 500;
   color: var(--neutral-300);
 }
@@ -141,7 +141,7 @@
 .tab {
   height: 28px;
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: calc(12px * var(--cp-text-scale, 1));
   font-weight: 500;
   color: var(--neutral-300);
   background: transparent;
@@ -191,7 +191,7 @@
   place-items: center;
   width: 38px;
   height: 38px;
-  font-size: 13px;
+  font-size: calc(13px * var(--cp-text-scale, 1));
   font-weight: 600;
   color: #ffffff;
   background: var(--brand-fill);
@@ -207,12 +207,12 @@
 }
 .convo-name {
   overflow: hidden;
-  font-size: 13px;
+  font-size: calc(13px * var(--cp-text-scale, 1));
   font-weight: 600;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.convo-time { flex-shrink: 0; font-size: 11px; color: var(--neutral-500); }
+.convo-time { flex-shrink: 0; font-size: calc(11px * var(--cp-text-scale, 1)); color: var(--neutral-500); }
 
 .convo-bottom {
   display: flex;
@@ -224,7 +224,7 @@
 
 .convo-preview {
   overflow: hidden;
-  font-size: 12px;
+  font-size: calc(12px * var(--cp-text-scale, 1));
   color: var(--neutral-300);
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -235,7 +235,7 @@
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  font-size: 11px;
+  font-size: calc(11px * var(--cp-text-scale, 1));
   font-weight: 600;
   line-height: 18px;
   text-align: center;
@@ -246,7 +246,7 @@
 .convo-course {
   display: inline-block;
   margin-top: 4px;
-  font-size: 10px;
+  font-size: calc(10px * var(--cp-text-scale, 1));
   font-weight: 500;
   color: var(--primary-400);
 }
@@ -273,10 +273,10 @@
 .chat-placeholder h2 {
   margin: 12px 0 4px;
   font-family: var(--font-heading);
-  font-size: 18px;
+  font-size: calc(18px * var(--cp-text-scale, 1));
   color: var(--neutral-000);
 }
-.chat-placeholder p { margin: 0; max-width: 300px; font-size: 13px; line-height: 1.6; }
+.chat-placeholder p { margin: 0; max-width: 300px; font-size: calc(13px * var(--cp-text-scale, 1)); line-height: 1.6; }
 
 .chat-panel {
   display: flex;
@@ -310,14 +310,14 @@
 .chat-title h2 {
   margin: 0;
   overflow: hidden;
-  font-size: 15px;
+  font-size: calc(15px * var(--cp-text-scale, 1));
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 .chat-title p {
   margin: 2px 0 0;
   overflow: hidden;
-  font-size: 12px;
+  font-size: calc(12px * var(--cp-text-scale, 1));
   color: var(--neutral-300);
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -326,7 +326,7 @@
 .course-tag {
   flex-shrink: 0;
   padding: 4px 10px;
-  font-size: 11px;
+  font-size: calc(11px * var(--cp-text-scale, 1));
   font-weight: 600;
   color: var(--primary-400);
   border: 1px solid var(--primary-700);
@@ -344,7 +344,7 @@
 .day-divider {
   align-self: center;
   margin: 12px 0 8px;
-  font-size: 11px;
+  font-size: calc(11px * var(--cp-text-scale, 1));
   color: var(--neutral-500);
 }
 
@@ -358,14 +358,14 @@
 .message.new-sender { margin-top: 10px; }
 .message-sender {
   margin: 0 0 3px 4px;
-  font-size: 11px;
+  font-size: calc(11px * var(--cp-text-scale, 1));
   font-weight: 600;
   color: var(--primary-400);
 }
 
 .bubble {
   padding: 9px 13px;
-  font-size: 13px;
+  font-size: calc(13px * var(--cp-text-scale, 1));
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -379,7 +379,7 @@
   border-color: var(--brand-fill);
   border-radius: 14px 14px 4px 14px;
 }
-.message-time { margin: 3px 4px 0; font-size: 10px; color: var(--neutral-500); }
+.message-time { margin: 3px 4px 0; font-size: calc(10px * var(--cp-text-scale, 1)); color: var(--neutral-500); }
 .message-meta {
   display: flex;
   align-items: center;
@@ -390,7 +390,7 @@
 .msg-edit-btn {
   padding: 0;
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: calc(10px * var(--cp-text-scale, 1));
   font-weight: 600;
   color: var(--primary-400);
   background: none;
@@ -413,7 +413,7 @@
   align-items: center;
   gap: 8px;
 }
-.delete-confirm-text { font-size: 10px; color: var(--neutral-300); }
+.delete-confirm-text { font-size: calc(10px * var(--cp-text-scale, 1)); color: var(--neutral-300); }
 .delete-confirm .msg-edit-btn { opacity: 1; }
 
 .bubble.deleted {
@@ -437,7 +437,7 @@
   max-height: 160px;
   padding: 10px 12px;
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: calc(13px * var(--cp-text-scale, 1));
   line-height: 1.5;
   color: var(--neutral-000);
   background: var(--surface-input);
@@ -449,7 +449,7 @@
 }
 .edit-error {
   margin: 6px 4px 0;
-  font-size: 11px;
+  font-size: calc(11px * var(--cp-text-scale, 1));
   color: #ff8a80;
 }
 :root[data-theme="light"] .edit-error { color: #c62828; }
@@ -465,7 +465,7 @@
 .edit-actions .secondary-btn { height: 30px; padding: 0 14px; }
 .edit-hint {
   margin-right: auto;
-  font-size: 10px;
+  font-size: calc(10px * var(--cp-text-scale, 1));
   color: var(--neutral-500);
 }
 
@@ -522,7 +522,7 @@
 .attach-error {
   margin: 0;
   padding: 8px 24px 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--cp-text-scale, 1));
   color: #ff8a80;
   background: var(--surface-page);
 }
@@ -564,7 +564,7 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  font-size: 10px;
+  font-size: calc(10px * var(--cp-text-scale, 1));
   font-weight: 700;
   letter-spacing: 0.02em;
   color: #ffffff;
@@ -576,7 +576,7 @@
 .msg-file-name {
   display: block;
   overflow: hidden;
-  font-size: 12px;
+  font-size: calc(12px * var(--cp-text-scale, 1));
   font-weight: 500;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -584,7 +584,7 @@
 .attach-size,
 .msg-file-size {
   display: block;
-  font-size: 11px;
+  font-size: calc(11px * var(--cp-text-scale, 1));
   color: var(--neutral-500);
 }
 .attach-remove {
@@ -654,14 +654,14 @@
 .group-modal h2 {
   margin: 0 0 20px;
   font-family: var(--font-heading);
-  font-size: 18px;
+  font-size: calc(18px * var(--cp-text-scale, 1));
 }
 
 .group-modal .field { margin-bottom: 16px; }
 .group-modal .field > label {
   display: block;
   margin-bottom: 6px;
-  font-size: 11px;
+  font-size: calc(11px * var(--cp-text-scale, 1));
   font-weight: 500;
   color: var(--neutral-300);
 }
@@ -679,18 +679,18 @@
   align-items: center;
   gap: 10px;
   padding: 7px 8px;
-  font-size: 13px;
+  font-size: calc(13px * var(--cp-text-scale, 1));
   border-radius: 4px;
   cursor: pointer;
 }
 .member-option:hover { background: var(--surface-card); }
 .member-option input { accent-color: var(--brand-fill); }
-.member-option small { margin-left: auto; font-size: 11px; color: var(--neutral-500); }
-.member-empty { margin: 8px; font-size: 12px; color: var(--neutral-500); }
+.member-option small { margin-left: auto; font-size: calc(11px * var(--cp-text-scale, 1)); color: var(--neutral-500); }
+.member-empty { margin: 8px; font-size: calc(12px * var(--cp-text-scale, 1)); color: var(--neutral-500); }
 
 .group-modal .error-text {
   margin: 0 0 12px;
-  font-size: 12px;
+  font-size: calc(12px * var(--cp-text-scale, 1));
   color: #ff8a80;
 }
 .group-modal .error-text:empty { display: none; }
@@ -706,7 +706,7 @@
   height: 38px;
   padding: 0 18px;
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: calc(12px * var(--cp-text-scale, 1));
   font-weight: 600;
   border-radius: 6px;
   cursor: pointer;
@@ -738,7 +738,7 @@
   width: 100%;
   padding: 14px 0;
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: calc(13px * var(--cp-text-scale, 1));
   font-weight: 600;
   color: var(--neutral-000);
   text-align: left;
@@ -770,11 +770,11 @@
 }
 .chat-setting-row + .chat-setting-row { border-top: 1px solid var(--border-input); }
 .chat-setting-text { display: block; min-width: 0; }
-.chat-setting-text span { display: block; font-size: 12px; font-weight: 500; }
+.chat-setting-text span { display: block; font-size: calc(12px * var(--cp-text-scale, 1)); font-weight: 500; }
 .chat-setting-text small {
   display: block;
   margin-top: 2px;
-  font-size: 11px;
+  font-size: calc(11px * var(--cp-text-scale, 1));
   line-height: 1.4;
   color: var(--neutral-500);
 }
@@ -784,7 +784,7 @@
   height: 34px;
   padding: 0 10px;
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: calc(12px * var(--cp-text-scale, 1));
   color: var(--neutral-000);
   background: var(--surface-input);
   border: 1px solid var(--border-input);
@@ -810,7 +810,7 @@
 .settings-actions .primary-btn { height: 34px; padding: 0 22px; }
 .primary-btn:disabled { opacity: 0.45; cursor: default; }
 .primary-btn:disabled:hover { background: var(--brand-fill); }
-.settings-status { font-size: 12px; color: var(--primary-400); }
+.settings-status { font-size: calc(12px * var(--cp-text-scale, 1)); color: var(--primary-400); }
 
 :root[data-theme="light"] .group-modal select,
 :root[data-theme="light"] .filter-row select { color-scheme: light; }
