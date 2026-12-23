@@ -576,7 +576,17 @@ function initSettingsPage() {
     accessibilityForm.addEventListener("submit", (event) => {
       event.preventDefault();
       accessibilitySaveBtn.disabled = true;
-      
+      const stored = A11y.save(readAccessibilityForm());
+      setStatus(
+        accessibilityStatus,
+        stored
+          ? "Accessibility settings saved."
+          : "Applied for this visit, but your browser could not save them.",
+        stored ? "success" : "error"
+      );
+      accessibilitySaveBtn.disabled = false;
+    });
+  }
   fillSelect(timezoneSelect, TIMEZONES);
   fillSelect(reminderSelect, REMINDER_OPTIONS);
   loadProfile();
