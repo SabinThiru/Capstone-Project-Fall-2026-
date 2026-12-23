@@ -524,6 +524,19 @@ function initSettingsPage() {
     if (scheduleStatus.classList.contains("success")) setStatus(scheduleStatus, "", "");
   });
 
+  // Section 4: Accessibility
+  const accessibilityForm = document.getElementById("accessibilityForm");
+  const A11y = window.CampusPathAccessibility;
+
+  if (accessibilityForm && A11y) {
+    const textScaleSelect = document.getElementById("textScale");
+    const ttsEnabledToggle = document.getElementById("ttsEnabled");
+    const ttsRateSelect = document.getElementById("ttsRate");
+    const ttsUnsupported = document.getElementById("ttsUnsupported");
+    const accessibilityStatus = document.getElementById("accessibilityStatus");
+    const accessibilitySaveBtn = document.getElementById("accessibilitySaveBtn");
+    const accessibilityResetBtn = document.getElementById("accessibilityResetBtn");
+
   fillSelect(timezoneSelect, TIMEZONES);
   fillSelect(reminderSelect, REMINDER_OPTIONS);
   loadProfile();
