@@ -551,6 +551,9 @@ function initSettingsPage() {
       ttsRateSelect.value = String(values.ttsRate);
     }
 
+    function updateTtsControls() {
+      ttsRateSelect.disabled = !(A11y.speechSupported && ttsEnabledToggle.checked);
+    }
 
   fillSelect(timezoneSelect, TIMEZONES);
   fillSelect(reminderSelect, REMINDER_OPTIONS);
