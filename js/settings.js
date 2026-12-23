@@ -567,8 +567,12 @@ function initSettingsPage() {
 
     fillAccessibilityForm(A11y.saved());
     updateTtsControls();
-
     accessibilityForm.addEventListener("change", previewAccessibility);
+    accessibilityResetBtn.addEventListener("click", () => {
+      fillAccessibilityForm(A11y.defaults());
+      previewAccessibility();
+      setStatus(accessibilityStatus, "Defaults restored. Click Save to keep them.", "");
+    });
 
   fillSelect(timezoneSelect, TIMEZONES);
   fillSelect(reminderSelect, REMINDER_OPTIONS);
