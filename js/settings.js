@@ -537,6 +537,14 @@ function initSettingsPage() {
     const accessibilitySaveBtn = document.getElementById("accessibilitySaveBtn");
     const accessibilityResetBtn = document.getElementById("accessibilityResetBtn");
 
+    function readAccessibilityForm() {
+      return {
+        textScale: Number(textScaleSelect.value),
+        ttsEnabled: ttsEnabledToggle.checked,
+        ttsRate: Number(ttsRateSelect.value)
+      };
+    }
+
   fillSelect(timezoneSelect, TIMEZONES);
   fillSelect(reminderSelect, REMINDER_OPTIONS);
   loadProfile();
