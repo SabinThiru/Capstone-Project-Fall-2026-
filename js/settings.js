@@ -573,7 +573,10 @@ function initSettingsPage() {
       previewAccessibility();
       setStatus(accessibilityStatus, "Defaults restored. Click Save to keep them.", "");
     });
-
+    accessibilityForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      accessibilitySaveBtn.disabled = true;
+      
   fillSelect(timezoneSelect, TIMEZONES);
   fillSelect(reminderSelect, REMINDER_OPTIONS);
   loadProfile();
