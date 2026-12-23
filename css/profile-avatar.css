@@ -39,7 +39,7 @@
   display: grid; place-items: center; flex: 0 0 64px; width: 64px; height: 64px;
   border-radius: 50%; border: 2px solid var(--border-card, #0d4a2a);
   background: var(--brand-fill, #236b40); color: #fff;
-  font: 700 24px var(--font-heading, "Outfit", sans-serif);
+  font: 700 calc(24px * var(--cp-text-scale, 1)) var(--font-heading, "Outfit", sans-serif);
 }
 .picture-buttons { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
 .picture-buttons .secondary-button { height: auto; min-height: 36px; padding: 8px 12px; }

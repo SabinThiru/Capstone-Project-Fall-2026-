@@ -22,7 +22,7 @@
 
 .schedule-intro h1 {
   margin: 0 0 8px;
-  font: 700 34px/1.15 var(--font-heading);
+  font: 700 calc(34px * var(--cp-text-scale, 1))/1.15 var(--font-heading);
 }
 
 .eyebrow {
@@ -157,7 +157,7 @@
 .upcoming-panel h2,
 .planning-card h2 {
   margin: 0 0 5px;
-  font: 700 18px var(--font-heading);
+  font: 700 calc(18px * var(--cp-text-scale, 1)) var(--font-heading);
   text-transform: uppercase;
 }
 
@@ -208,7 +208,7 @@
 
 .calendar-toolbar h3 {
   margin: 0;
-  font: 600 16px var(--font-heading);
+  font: 600 calc(16px * var(--cp-text-scale, 1)) var(--font-heading);
 }
 
 .event-filters {
@@ -302,7 +302,7 @@
   width: 30px;
   height: 30px;
   margin-top: 8px;
-  font: 700 14px var(--font-heading);
+  font: 700 calc(14px * var(--cp-text-scale, 1)) var(--font-heading);
 }
 
 .day-column.is-today .day-header {
@@ -679,7 +679,7 @@
 
 .dialog-topline h2 {
   margin: 0;
-  font: 700 25px var(--font-heading);
+  font: 700 calc(25px * var(--cp-text-scale, 1)) var(--font-heading);
 }
 
 .dialog-close {
@@ -995,7 +995,7 @@
   background: var(--surface-card);
   border: 1px solid var(--border-input);
   border-radius: 6px;
-  font: 12px var(--font-body);
+  font: calc(12px * var(--cp-text-scale, 1)) var(--font-body);
 }
 .category-editor-row input[type="color"],
 .new-category-inputs input[type="color"] {

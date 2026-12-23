@@ -16,7 +16,7 @@ body {
   margin: 0;
   background: var(--terms-bg);
   color: var(--terms-text);
-  font: 400 14px/1.75 "Inter", sans-serif;
+  font: 400 calc(14px * var(--cp-text-scale, 1))/1.75 "Inter", sans-serif;
 }
 a { color: inherit; }
 a:focus-visible { outline: 2px solid var(--terms-accent); outline-offset: 4px; }
@@ -33,7 +33,7 @@ a:focus-visible { outline: 2px solid var(--terms-accent); outline-offset: 4px; }
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font: 700 20px "Outfit", sans-serif;
+  font: 700 calc(20px * var(--cp-text-scale, 1)) "Outfit", sans-serif;
   text-decoration: none;
 }
 .terms-logo-mark {
@@ -63,7 +63,7 @@ a:focus-visible { outline: 2px solid var(--terms-accent); outline-offset: 4px; }
 }
 .terms-heading h1 {
   margin: 0 0 12px;
-  font: 700 clamp(30px, 4vw, 42px)/1.15 "Outfit", sans-serif;
+  font: 700 clamp(30px, 4vw, calc(42px * var(--cp-text-scale, 1)))/1.15 "Outfit", sans-serif;
 }
 
 .terms-intro { margin: 0 0 13px; color: var(--terms-muted); font-size: calc(14px * var(--cp-text-scale, 1)); }
