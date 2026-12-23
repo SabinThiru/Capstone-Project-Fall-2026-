@@ -545,6 +545,13 @@ function initSettingsPage() {
       };
     }
 
+    function fillAccessibilityForm(values) {
+      textScaleSelect.value = String(values.textScale);
+      ttsEnabledToggle.checked = values.ttsEnabled;
+      ttsRateSelect.value = String(values.ttsRate);
+    }
+
+
   fillSelect(timezoneSelect, TIMEZONES);
   fillSelect(reminderSelect, REMINDER_OPTIONS);
   loadProfile();
