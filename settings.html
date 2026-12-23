@@ -561,14 +561,24 @@
                 </select>
               </div>
             </section>
-            
+
             <section class="settings-group">
               <h3>Read aloud</h3>
 
               <p class="form-status error" id="ttsUnsupported" role="status" hidden>
                 Your browser does not support read aloud. Try Chrome, Edge or Safari.
               </p>        
-
+              <div class="setting-row">
+                <div class="setting-text">
+                  <span id="ttsEnabledLabel" class="setting-label">Text to Speech</span>
+                  <p>Shows a Read aloud button on all pages. It reads highlighted text, or the whole page if nothing is highlighted.</p>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="ttsEnabled" role="switch"
+                    aria-labelledby="ttsEnabledLabel" />
+                  <span class="switch-track"></span>
+                </label>
+              </div>
 
     </main>
   </body>
